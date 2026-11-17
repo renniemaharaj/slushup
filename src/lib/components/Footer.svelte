@@ -5,6 +5,7 @@
   import { profile, navigation } from '#lib/content/profile.ts';
   import Brand from './Brand.svelte';
   import { policies } from '#lib/content/policies.ts';
+  import { cookiePreferencesOpen } from '#lib/consent/preferences.ts';
 </script>
 
 <footer id="contact" class="dark">
@@ -50,11 +51,28 @@
         <a href={`/${policy.slug}/`}>{policy.title}</a>
       {/each}
       <a href="/credits/">Sources &amp; credits</a>
+      <button class="cookie-settings" onclick={() => cookiePreferencesOpen.set(true)}>
+        Cookie preferences
+      </button>
     </nav>
   </div>
 </footer>
 
 <style>
+  .cookie-settings {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .cookie-settings:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   footer {
     padding-block: clamp(4rem, 7vw, 7rem) 1.5rem;
     border-radius: 2.5rem 2.5rem 0 0;

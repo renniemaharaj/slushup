@@ -74,6 +74,19 @@
     </p>
   </section>
   <section>
+    <h2>Campaign progress map</h2>
+    <p>
+      The interactive campaign map uses
+      <a href="https://www.openstreetmap.org/copyright">OpenStreetMap map data</a>
+      under the Open Database License and map tiles served by OpenStreetMap. It is rendered with
+      <a href="https://leafletjs.com/">Leaflet</a>. The La Brea marker uses the village centre
+      recorded in
+      <a href="https://www.openstreetmap.org/node/1452374968"
+        >OpenStreetMap’s La Brea place record</a
+      >, rather than an exact business address. Slush Up’s listing was supplied for this campaign.
+    </p>
+  </section>
+  <section>
     <h2>Portrait &amp; type</h2>
     <p>
       Rennie’s supplied portrait matches his <a href="https://github.com/renniemaharaj"

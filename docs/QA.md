@@ -4,9 +4,11 @@ The portfolio is verified against the isolated feature branch. The client `main`
 
 ## Automated checks
 
-Svelte's strict type check reports zero errors and warnings. Three unit tests cover README media URL resolution, rejection of unsafe media protocols, and preservation of the last working content snapshot during a GitHub outage. The deliberate live reference refresh retrieved all twelve configured repositories successfully.
+Svelte's strict type check reports zero errors and warnings. Unit tests cover README media URL resolution, unsafe media protocols, preservation of the last working GitHub snapshot, promotion schedules, and optional-integration consent and cleanup.
 
 The browser suite checks six widths from 360 to 1920 pixels, correct phone/email links, absence of Instagram, mobile menu focus and Escape behavior, keyboard service disclosure, gallery filters, all six prerendered project routes, no-JavaScript content, reduced motion, canonical/social metadata, sitemap, credits, and real 404 responses. Automated WCAG 2.2 AA checks cover the desktop homepage, mobile menu, and mobile Aircon detail page. Three visual baselines cover 390, 768, and 1440 pixels.
+
+Banner checks cover separate placement above navigation, saved dismissals, cookie rejection and customization, responsive layout, and activation/expiry while the page stays open. Map checks cover loading only on view, keyboard marker activation, zoom/reset, the Slush Up link, attribution, accessibility, and tile-failure recovery. Map tests use synthetic tile responses; manual desktop and mobile captures also verify real OpenStreetMap tiles.
 
 ## Visual review
 

@@ -2,7 +2,9 @@
 
 Five short policies are maintained in `src/lib/content/policies.ts` and prerendered through `src/routes/[policy]/`. The shared renderer and footer use the same registry, keeping labels and navigation consistent. Contact details come from `profile.ts`.
 
-The content describes the actual static website. It distinguishes application code without tracking or browser storage from hosting-platform security/access cookies and logs. It does not introduce a consent banner, tracking, a reporting backend, a bug bounty, response-time promises, fixed refund schedules, or an automatic service contract.
+The content describes the actual static website. Cookie preferences and promotion dismissals use local storage. The banner stack restores the scheduling, dismissal, and optional-integration consent support from `main`; no optional tracking integrations are configured. Hosting-platform security/access cookies and logs remain separate.
+
+The campaign map loads OpenStreetMap tiles when it enters the viewport. It does not request device geolocation, and business coordinates represent village centres. The policies describe these map requests and the footer control for reopening cookie preferences.
 
 Project scope, fees, payment, ownership, cancellation, and ongoing support are left to a written engagement agreement and applicable law. The policies are generic website terms and do not assert compliance certification or replace project-specific terms.
 

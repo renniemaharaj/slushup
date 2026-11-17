@@ -8,7 +8,7 @@ export interface Policy {
   }[];
 }
 
-export const policyUpdated = '2026-11-16';
+export const policyUpdated = '2026-11-17';
 
 export const policies: Policy[] = [
   {
@@ -63,7 +63,8 @@ export const policies: Policy[] = [
         title: 'Hosting and service providers',
         paragraphs: [
           'Hosting and security providers may process technical information such as IP addresses, request times, browser details, and error logs to deliver and protect the website. Private previews may also require the hosting platform’s account and access controls.',
-          'Email and hosting services may process information outside your country. Their own privacy practices also apply. External links take you to services with separate privacy policies.'
+          'Email and hosting services may process information outside your country. Their own privacy practices also apply. External links take you to services with separate privacy policies.',
+          'The campaign map loads map tiles from OpenStreetMap when it comes into view. OpenStreetMap receives the technical information needed to serve those requests, such as your IP address. The map does not request your device location; business markers show approximate village centres.'
         ]
       },
       {
@@ -153,8 +154,8 @@ export const policies: Policy[] = [
       {
         title: 'What the website uses',
         paragraphs: [
-          'The portfolio application does not set advertising, analytics, or preference cookies. It does not use local storage or session storage to track visitors.',
-          'Fonts and project images are served with the site. There are no embedded social feeds, external video players, or analytics scripts.'
+          'The application uses local storage to remember your cookie choices and dismissed promotions on this device. These preferences do not track you across websites.',
+          'Fonts and project images are served with the site. The campaign map requests tiles from OpenStreetMap when it comes into view. The application does not set advertising or analytics cookies, and no optional tracking services are currently configured.'
         ]
       },
       {
@@ -167,8 +168,8 @@ export const policies: Policy[] = [
       {
         title: 'Your controls',
         paragraphs: [
-          'You can inspect, block, or remove cookies through your browser settings. Blocking necessary platform cookies may prevent access to a private preview.',
-          'There are no optional application cookies to manage here. If optional cookies or tracking are introduced, this policy and any appropriate choice controls will be updated before use. See the Privacy Policy for information about enquiries and hosting logs.'
+          'Use Cookie preferences in the footer to accept, reject, or change optional analytics and marketing choices. Optional integrations are disabled unless their category is allowed. There are currently no optional tracking integrations to enable.',
+          'You can inspect, block, or remove browser storage through your browser settings. Clearing storage resets saved cookie choices and promotion dismissals. If storage is unavailable, choices still apply during the current visit. Blocking necessary platform cookies may prevent access to a private preview.'
         ]
       }
     ]

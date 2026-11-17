@@ -9,6 +9,7 @@
 }
 
 :root {
+  --banner-region-max-height: 240px;
   --forest: #102f25;
   --forest-deep: #0b241c;
   --forest-light: #254e3a;
@@ -297,5 +298,11 @@ main:focus {
     align-items: start;
     flex-direction: column;
     gap: 1.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --banner-region-max-height: 360px;
   }
 }

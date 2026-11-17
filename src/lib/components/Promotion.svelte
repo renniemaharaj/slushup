@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ArrowUpRight, Check } from '@lucide/svelte';
   import { promotion } from '#lib/content/promotion.ts';
+  import CampaignProgress from './CampaignProgress.svelte';
 </script>
 
 <section id="light-up-trinidad" class="section promotion" aria-labelledby="promotion-title">
@@ -32,6 +33,8 @@
         <p class="application-note">Apply by email. Tell us a little about your business.</p>
       </div>
     </div>
+
+    <CampaignProgress />
 
     <div class="campaign-details">
       <div>

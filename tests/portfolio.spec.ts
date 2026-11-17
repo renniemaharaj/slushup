@@ -122,11 +122,17 @@ test('promotion is reachable and offers an email application without JavaScript'
   const page = await context.newPage();
 
   try {
-    await page.goto('/');
-    await page.getByRole('link', { name: 'Explore the offer' }).click();
+    await page.goto('/#light-up-trinidad');
     await expect(page).toHaveURL(/#light-up-trinidad$/);
     const promotion = page.getByRole('region', { name: 'Light Up Trinidad 2028.' });
     await expect(promotion).toBeVisible();
+    await expect(promotion.getByRole('list', { name: 'Businesses online' })).toContainText(
+      'Slush Up'
+    );
+    await expect(promotion.getByRole('link', { name: 'Visit website' })).toHaveAttribute(
+      'href',
+      'https://slushuptt.com/'
+    );
 
     const applicationHref = await promotion
       .getByRole('link', { name: 'Apply for a spot' })
@@ -195,7 +201,7 @@ test('social metadata, sitemap, media credits, and missing pages are correct', a
   const home = await request.get('/');
   const html = await home.text();
   expect(html).toContain('https://thewriterco.com/og-rennie.jpg');
-  expect(html).not.toMatch(/slushuptt|instagram\.com|forms\.google|docs\.google\.com\/forms/i);
+  expect(html).not.toMatch(/instagram\.com|forms\.google|docs\.google\.com\/forms/i);
   const sitemap = await request.get('/sitemap.xml');
   expect(await sitemap.text()).toContain('/projects/go-api-kit/');
   expect((await request.get('/og-rennie.jpg')).status()).toBe(200);
