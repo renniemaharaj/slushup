@@ -6,6 +6,8 @@
   import OpenSource from '#lib/components/OpenSource.svelte';
   import About from '#lib/components/About.svelte';
   import SEO from '#lib/components/SEO.svelte';
+  import PromotionNotice from '#lib/components/PromotionNotice.svelte';
+  import Promotion from '#lib/components/Promotion.svelte';
 
   let root: HTMLDivElement;
 
@@ -46,8 +48,10 @@
 <div bind:this={root}>
   <main id="main" tabindex="-1">
     <Hero />
+    <PromotionNotice />
     <FeaturedWork />
     <Practice />
+    <Promotion />
     <OpenSource />
     <About />
   </main>

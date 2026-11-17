@@ -14,5 +14,6 @@ export const navigation = [
   { href: '/#work', label: 'Selected work' },
   { href: '/#expertise', label: 'Expertise' },
   { href: '/#services', label: 'Services' },
+  { href: '/#light-up-trinidad', label: 'Light Up T&T' },
   { href: '/#about', label: 'About' }
 ] as const;

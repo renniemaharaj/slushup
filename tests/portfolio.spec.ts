@@ -115,6 +115,35 @@ test('critical content, services, and project pages work without JavaScript', as
   }
 });
 
+test('promotion is reachable and offers an email application without JavaScript', async ({
+  browser
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  try {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Explore the offer' }).click();
+    await expect(page).toHaveURL(/#light-up-trinidad$/);
+    const promotion = page.getByRole('region', { name: 'Light Up Trinidad 2028.' });
+    await expect(promotion).toBeVisible();
+
+    const applicationHref = await promotion
+      .getByRole('link', { name: 'Apply for a spot' })
+      .getAttribute('href');
+    expect(applicationHref).not.toBeNull();
+
+    const application = new URL(applicationHref!);
+    expect(application.protocol).toBe('mailto:');
+    expect(application.pathname).toBe('rvesprey@gmail.com');
+    expect(application.searchParams.get('subject')).toBe('Light Up Trinidad 2028 application');
+    expect(application.searchParams.get('body')).toContain('Business name:\n');
+    expect(application.searchParams.get('body')).toContain('Team size:\n');
+  } finally {
+    await context.close();
+  }
+});
+
 test('reduced motion skips animation libraries', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
