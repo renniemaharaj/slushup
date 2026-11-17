@@ -113,24 +113,20 @@
     line-height: 1.4;
     letter-spacing: -0.025em;
   }
-
   p {
     margin-top: 0.2rem;
     color: var(--on-dark);
     font-size: 0.8rem;
     line-height: 1.5;
   }
-
   a {
     color: var(--lime);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-
   :global(.cookie .banner-leading) {
     color: var(--lime);
   }
-
   :global(.cookie-preferences) {
     inset: 50% auto auto 50%;
     transform: translate(-50%, -50%);
@@ -139,31 +135,26 @@
     padding: 1.5rem;
     overflow: auto;
   }
-
   .preferences-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
   }
-
   :global(.preferences-title) {
     font-size: 1.3rem;
     font-weight: 700;
   }
-
   :global(.preferences-description) {
     margin-top: 1rem;
     color: var(--on-dark);
     font-size: var(--text-small);
     line-height: 1.7;
   }
-
   .preference-option {
     padding-block: 1rem;
     border-bottom: 1px solid var(--line-dark);
   }
-
   label {
     display: flex;
     align-items: center;
@@ -171,37 +162,31 @@
     font-size: var(--text-small);
     font-weight: 600;
   }
-
   label span {
     margin-left: auto;
     color: var(--lime);
     font-size: 0.75rem;
   }
-
   input {
     width: 20px;
     height: 20px;
     accent-color: var(--lime);
   }
-
   .preferences-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-top: 1.5rem;
   }
-
   .policy-link {
     display: inline-block;
     margin-top: 1rem;
     font-size: var(--text-small);
   }
-
   @media (max-width: 540px) {
     h2 {
       font-size: 0.9rem;
     }
-
     p {
       font-size: 0.75rem;
     }

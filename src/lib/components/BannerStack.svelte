@@ -138,7 +138,6 @@
   .banner-region {
     background: var(--forest-deep);
   }
-
   .banner-stack {
     display: flex;
     flex-direction: column;
@@ -155,7 +154,6 @@
   .banner-stack:has(:global(.banner)) {
     padding-block: 0.75rem;
   }
-
   @media (max-width: 900px) {
     .banner-stack {
       width: calc(100% - 2rem);

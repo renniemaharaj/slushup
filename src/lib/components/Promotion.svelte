@@ -2,6 +2,7 @@
   import { ArrowUpRight, Check } from '@lucide/svelte';
   import { promotion } from '#lib/content/promotion.ts';
   import CampaignProgress from './CampaignProgress.svelte';
+  import RemainingSpots from './RemainingSpots.svelte';
 </script>
 
 <section id="light-up-trinidad" class="section promotion" aria-labelledby="promotion-title">
@@ -21,7 +22,7 @@
         </p>
       </div>
       <div class="campaign-offer">
-        <p class="places"><strong>1,000</strong> places for new and emerging businesses.</p>
+        <p class="places"><strong><RemainingSpots /></strong> spots remaining.</p>
         <p>
           We’re helping new and emerging businesses across Trinidad and Tobago get online with
           practical advice and a professional website.
@@ -144,7 +145,7 @@
     display: block;
     margin-bottom: 0.5rem;
     color: var(--campaign-red);
-    font-size: clamp(4rem, 6.5vw, 6rem);
+    font-size: clamp(3rem, 5vw, 4.25rem);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.07em;

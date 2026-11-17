@@ -41,6 +41,8 @@ Contact uses mailto and tel links. The phone is +1 (868) 579-9523; email is rves
 
 The campaign map lazy-loads Leaflet and OpenStreetMap tiles when it approaches the viewport. It uses a dark tile treatment with a light for each listed business. Markers represent village centres, not precise business addresses. Counts, business descriptions, and website links remain available without JavaScript or map tiles. Keep the visible OpenStreetMap attribution, use tiles only for interactive viewing, and do not add bulk downloads or tile prefetching. Map data and the La Brea coordinate source are credited on `/credits/`.
 
+Remaining spots are calculated from the same business list. The offer counter animates from the goal to the actual remaining count once it comes into view. Reduced motion and JavaScript-disabled visits show the final count immediately. The progress bar always represents the actual number of spots taken.
+
 ## Refresh GitHub references
 
 ```sh

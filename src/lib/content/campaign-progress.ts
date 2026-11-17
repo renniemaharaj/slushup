@@ -22,3 +22,6 @@ export const campaignBusinesses: CampaignBusiness[] = [
     longitude: -61.6158925
   }
 ];
+
+export const campaignSpotsTaken = campaignBusinesses.length;
+export const campaignSpotsRemaining = Math.max(0, campaignGoal - campaignSpotsTaken);

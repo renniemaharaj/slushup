@@ -55,7 +55,6 @@
     object-fit: contain;
     border-radius: 0.4rem;
   }
-
   .validity {
     display: flex;
     align-items: center;
@@ -65,7 +64,6 @@
     line-height: 1.4;
     font-weight: 700;
   }
-
   h2 {
     margin-top: 0.15rem;
     font-size: 1rem;
@@ -73,27 +71,22 @@
     letter-spacing: -0.025em;
     text-wrap: pretty;
   }
-
   .description {
     margin-top: 0.15rem;
     color: var(--on-dark);
     font-size: 0.8rem;
     line-height: 1.45;
   }
-
   @media (max-width: 540px) {
     h2 {
       font-size: 0.85rem;
     }
-
     .description {
       font-size: 0.75rem;
     }
-
     .validity {
       font-size: 0.65rem;
     }
-
     img {
       width: 38px;
       height: 57px;

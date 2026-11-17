@@ -1,7 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { ArrowUpRight, MapPin, RotateCcw } from '@lucide/svelte';
-  import { campaignBusinesses, campaignGoal } from '#lib/content/campaign-progress.ts';
+  import {
+    campaignBusinesses,
+    campaignGoal,
+    campaignSpotsRemaining,
+    campaignSpotsTaken
+  } from '#lib/content/campaign-progress.ts';
   import type { CampaignMap } from '#lib/maps/campaign.ts';
 
   let mapContainer: HTMLDivElement;
@@ -10,7 +15,7 @@
   let tileError = $state(false);
   let retry = () => {};
 
-  const percentage = (campaignBusinesses.length / campaignGoal) * 100;
+  const percentage = (campaignSpotsTaken / campaignGoal) * 100;
 
   onMount(() => {
     let disposed = false;
@@ -77,10 +82,15 @@
       <p>Each light is a business with a website. This is where we’ve started.</p>
     </div>
     <div class="progress-count">
-      <p><strong>{campaignBusinesses.length}</strong> / {campaignGoal.toLocaleString('en-TT')}</p>
-      <label for="campaign-progress">Businesses online · {percentage.toFixed(1)}%</label>
-      <progress id="campaign-progress" value={campaignBusinesses.length} max={campaignGoal}>
-        {campaignBusinesses.length} of {campaignGoal} businesses online
+      <p>
+        <strong>{campaignSpotsTaken}</strong> of {campaignGoal.toLocaleString('en-TT')} spots taken
+      </p>
+      <label for="campaign-progress">
+        {campaignSpotsRemaining.toLocaleString('en-TT')} remaining · {percentage.toFixed(1)}%
+        complete
+      </label>
+      <progress id="campaign-progress" value={campaignSpotsTaken} max={campaignGoal}>
+        {campaignSpotsTaken} of {campaignGoal} spots taken
       </progress>
     </div>
   </div>
@@ -183,12 +193,17 @@
   }
 
   .progress-count {
-    flex: 0 0 220px;
+    flex: 0 1 420px;
+    width: 100%;
+    padding: 1.1rem 1.4rem;
+    border: 1px solid #cec7bb;
+    border-radius: 0.7rem;
+    background: var(--paper);
   }
 
   .progress-count strong {
     color: #a02f27;
-    font-size: 2.4rem;
+    font-size: 3rem;
     line-height: 1;
     font-weight: 500;
   }
@@ -197,29 +212,32 @@
     display: block;
     margin-top: 0.5rem;
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
   }
 
   progress {
     display: block;
     width: 100%;
-    height: 5px;
-    margin-top: 0.7rem;
+    height: 16px;
+    margin-top: 1rem;
     border: 0;
-    border-radius: 0;
+    border-radius: 999px;
     background: #cec7bb;
     accent-color: #a02f27;
   }
 
   progress::-webkit-progress-bar {
+    border-radius: 999px;
     background: #cec7bb;
   }
 
   progress::-webkit-progress-value {
+    border-radius: 999px;
     background: #a02f27;
   }
 
   progress::-moz-progress-bar {
+    border-radius: 999px;
     background: #a02f27;
   }
 
@@ -471,7 +489,6 @@
 
     .progress-count {
       flex-basis: auto;
-      max-width: 250px;
     }
 
     .business-actions {

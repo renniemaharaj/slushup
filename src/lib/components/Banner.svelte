@@ -53,32 +53,29 @@
     min-height: 80px;
     padding: 0.7rem 1.1rem;
     border: 1px solid #c1ed7759;
-    border-radius: 0.6rem;
-    background: var(--forest);
+    border-radius: 999px;
+    background: linear-gradient(115deg, #041e17f5, #174a35ed 55%, #041e17f5);
+    box-shadow: 0 8px 30px #041e171a;
+    backdrop-filter: blur(18px);
   }
 
   .promotion {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
   }
-
   .cookie {
     border-color: #f5f1e875;
   }
-
   .banner-leading {
     position: relative;
     pointer-events: none;
   }
-
   .banner-content {
     position: relative;
     min-width: 0;
   }
-
   .promotion .banner-content {
     pointer-events: none;
   }
-
   .banner-actions {
     position: relative;
     display: flex;
@@ -100,7 +97,6 @@
   .surface-action:hover {
     background: #c1ed7708;
   }
-
   .surface-action:focus-visible {
     outline-offset: -5px;
   }
@@ -128,19 +124,15 @@
       padding: 0.8rem 1rem;
       border-radius: 1.4rem;
     }
-
     .banner-actions {
       grid-column: 2 / -1;
     }
-
     .promotion {
       grid-template-columns: auto minmax(0, 1fr) 44px;
     }
-
     .cookie {
       grid-template-columns: auto minmax(0, 1fr);
     }
-
     .dismiss {
       grid-column: 3;
       grid-row: 1;
@@ -152,11 +144,9 @@
       padding: 0.7rem;
       gap: 0.5rem;
     }
-
     .banner-actions {
       grid-column: 1 / -1;
     }
-
     .banner-actions :global(.button) {
       min-height: 44px;
       padding: 0.55rem 0.65rem;
