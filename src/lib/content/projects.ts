@@ -2,8 +2,14 @@ import entries from './projects.json' with { type: 'json' };
 
 export interface ProjectMedia {
   src: string;
+  thumbnail: string;
+  width: number;
+  height: number;
+  label: string;
   alt: string;
   caption: string;
+  cover?: boolean;
+  featured?: boolean;
 }
 
 export interface Project {
@@ -24,13 +30,24 @@ export interface Project {
   ownership: string;
   flow: string[];
   media: ProjectMedia[];
+  logo?: string;
   docs: { label: string; url: string }[];
   accent: string;
 }
 
 export const projects: Project[] = entries;
 
-export const additionalProjects = [
+interface RepositoryProject {
+  name: string;
+  repo: string;
+  category: string;
+  description: string;
+  status: string;
+  technologies: string;
+  banner?: { src: string; width: number; height: number };
+}
+
+export const additionalProjects: RepositoryProject[] = [
   {
     name: 'Windows VM',
     repo: 'windowsvm',
@@ -47,7 +64,8 @@ export const additionalProjects = [
     description:
       'A containerized Apache Superset deployment with PostgreSQL, Redis, Nginx, and BigQuery integration.',
     status: 'Deployment configuration',
-    technologies: 'Docker / Superset / PostgreSQL'
+    technologies: 'Docker / Superset / PostgreSQL',
+    banner: { src: '/projects/superset-banner.webp', width: 720, height: 302 }
   },
   {
     name: 'Google Gemini Pool',

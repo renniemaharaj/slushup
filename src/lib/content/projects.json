@@ -22,14 +22,71 @@
     "flow": ["React + Jotai", "Go services", "PostgreSQL + Redis"],
     "media": [
       {
+        "src": "/projects/framework-landing.webp",
+        "thumbnail": "/projects/framework-landing-small.webp",
+        "width": 1440,
+        "height": 1160,
+        "label": "Landing page",
+        "alt": "Go Web Framework demo landing page with a hero and community feature sections",
+        "caption": "A tenant-branded home page introduces the community and its features. This example uses synthetic demo content."
+      },
+      {
         "src": "/projects/framework-builder.webp",
+        "thumbnail": "/projects/framework-builder-small.webp",
+        "width": 1440,
+        "height": 1260,
+        "label": "Visual page builder",
         "alt": "Go Web Framework visual page builder with inline editing controls",
-        "caption": "The visual page builder, captured with synthetic demo content and custom branding."
+        "caption": "Editors build pages in place with reusable blocks and inline controls for content and layout.",
+        "cover": true
+      },
+      {
+        "src": "/projects/framework-site-drawer.webp",
+        "thumbnail": "/projects/framework-site-drawer-small.webp",
+        "width": 1440,
+        "height": 1160,
+        "label": "Sites drawer",
+        "alt": "Sites drawer open over the landing page with links to workspace tools",
+        "caption": "Workspace links and tools are grouped in a drawer that opens over the current page."
+      },
+      {
+        "src": "/projects/framework-custom-pages.webp",
+        "featured": true,
+        "thumbnail": "/projects/framework-custom-pages-small.webp",
+        "width": 1440,
+        "height": 1080,
+        "label": "Custom page browser",
+        "alt": "Searchable page browser with previews of three custom pages",
+        "caption": "Search the pages in a workspace and use their previews to find the one you need."
+      },
+      {
+        "src": "/projects/framework-custom-page.webp",
+        "thumbnail": "/projects/framework-custom-page-small.webp",
+        "width": 1440,
+        "height": 1160,
+        "label": "Custom page",
+        "alt": "A published custom page with a hero and feature cards",
+        "caption": "A community guide built from reusable blocks, with its own hero and feature sections."
       },
       {
         "src": "/projects/framework-forums.webp",
+        "featured": true,
+        "thumbnail": "/projects/framework-forums-small.webp",
+        "width": 1440,
+        "height": 1080,
+        "label": "Forums",
         "alt": "Go Web Framework community forum with categories and discussions",
-        "caption": "Forums and community features in the same multi-tenant application."
+        "caption": "Community members browse categories and join discussions within the same site."
+      },
+      {
+        "src": "/projects/framework-store.webp",
+        "featured": true,
+        "thumbnail": "/projects/framework-store-small.webp",
+        "width": 1440,
+        "height": 1080,
+        "label": "Storefront",
+        "alt": "Go Web Framework storefront listing demo products and prices",
+        "caption": "Shoppers browse the tenant’s product catalog and see prices before checkout."
       }
     ],
     "docs": [
@@ -64,13 +121,48 @@
     "media": [
       {
         "src": "/projects/aircon-messaging.webp",
+        "thumbnail": "/projects/aircon-messaging-small.webp",
+        "width": 540,
+        "height": 1208,
+        "label": "Guest messaging",
         "alt": "Aircon Android application showing encrypted guest messaging",
-        "caption": "Earlier Android hardware capture of guest messaging; the current interface may differ."
+        "caption": "An earlier Android test capture of encrypted messages in a temporary guest session."
       },
       {
         "src": "/projects/aircon-communities.webp",
+        "thumbnail": "/projects/aircon-communities-small.webp",
+        "width": 540,
+        "height": 1208,
+        "label": "Communities",
         "alt": "Aircon Android community creation with an optional expiry",
-        "caption": "Earlier Android capture of community creation. Source images are documented in the repository."
+        "caption": "Create a community with an optional expiry."
+      },
+      {
+        "src": "/projects/aircon-local-mesh.webp",
+        "thumbnail": "/projects/aircon-local-mesh-small.webp",
+        "width": 540,
+        "height": 1208,
+        "label": "Android onboarding",
+        "alt": "Aircon onboarding screen introducing local mesh networking",
+        "caption": "Android onboarding introduces the app’s local networking features."
+      },
+      {
+        "src": "/projects/aircon-voice-call.webp",
+        "thumbnail": "/projects/aircon-voice-call-small.webp",
+        "width": 540,
+        "height": 1208,
+        "label": "Voice calls",
+        "alt": "Aircon on Android placing a voice call to Aircon on Linux",
+        "caption": "An Android device places an encrypted voice call to a Linux peer."
+      },
+      {
+        "src": "/projects/aircon-attendance.webp",
+        "thumbnail": "/projects/aircon-attendance-small.webp",
+        "width": 540,
+        "height": 1208,
+        "label": "Attendance",
+        "alt": "Aircon attendance screen showing its device-contact roster",
+        "caption": "An earlier Android test capture of attendance and device-contact checks."
       }
     ],
     "docs": [
@@ -109,13 +201,21 @@
     "media": [
       {
         "src": "/projects/chronicle-map.webp",
+        "thumbnail": "/projects/chronicle-map-small.webp",
+        "width": 1600,
+        "height": 771,
+        "label": "Rome in Story mode",
         "alt": "Chronicle story mode showing Rome on a map alongside chapter navigation, source-backed narrative, and historical events",
-        "caption": "Rome in Story mode. Original Chronicle interface capture. Map data © OpenStreetMap contributors."
+        "caption": "Rome in Story mode. Original Chronicle interface capture."
       },
       {
         "src": "/projects/chronicle-colosseum.webp",
+        "thumbnail": "/projects/chronicle-colosseum-small.webp",
+        "width": 1600,
+        "height": 774,
+        "label": "The Colosseum opens",
         "alt": "Chronicle story mode at the opening of the Colosseum, with map, narrative, and event cards",
-        "caption": "Narrative, recorded places, and nearby events stay connected. Map data © OpenStreetMap contributors."
+        "caption": "Narrative, recorded places, and nearby events stay connected."
       }
     ],
     "docs": [
@@ -128,7 +228,8 @@
         "url": "https://github.com/renniemaharaj/chronicle/blob/main/docs/assets.md"
       }
     ],
-    "accent": "stone"
+    "accent": "stone",
+    "logo": "/projects/chronicle-brand.svg"
   },
   {
     "slug": "go-api-kit",
@@ -162,7 +263,8 @@
         "url": "https://github.com/renniemaharaj/go-api-kit/blob/main/docs/middleware.md"
       }
     ],
-    "accent": "sage"
+    "accent": "sage",
+    "logo": "/projects/go-api-kit-icon.webp"
   },
   {
     "slug": "frappe-docker",
@@ -218,8 +320,30 @@
     "media": [
       {
         "src": "/projects/jvms-tui.webp",
+        "thumbnail": "/projects/jvms-tui-small.webp",
+        "width": 1440,
+        "height": 734,
+        "label": "Version picker",
         "alt": "JVMS terminal interface showing an interactive JDK version picker",
         "caption": "My terminal UI contribution, captured for upstream pull request #75."
+      },
+      {
+        "src": "/projects/jvms-available.webp",
+        "thumbnail": "/projects/jvms-available-small.webp",
+        "width": 1440,
+        "height": 741,
+        "label": "Available JDK versions",
+        "alt": "JVMS terminal picker listing available JDK versions, packages, and download URLs",
+        "caption": "The install picker lists available versions and package details."
+      },
+      {
+        "src": "/projects/jvms-installation.webp",
+        "thumbnail": "/projects/jvms-installation-small.webp",
+        "width": 1440,
+        "height": 692,
+        "label": "Installation progress",
+        "alt": "JVMS terminal showing the selected JDK being installed",
+        "caption": "The terminal shows installation progress for the selected JDK."
       }
     ],
     "docs": [

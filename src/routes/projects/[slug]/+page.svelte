@@ -2,6 +2,7 @@
   import Github from '#lib/components/GithubIcon.svelte';
   import { ArrowLeft, ArrowUpRight, Check } from '@lucide/svelte';
   import SEO from '#lib/components/SEO.svelte';
+  import ProjectShowcase from '#lib/components/ProjectShowcase.svelte';
   import ProjectVisual from '#lib/components/ProjectVisual.svelte';
   import ProjectExplorer from '#lib/components/ProjectExplorer.svelte';
   import Button from '#lib/components/Button.svelte';
@@ -44,13 +45,13 @@
         >
       </div>
     </div>
-    <ProjectVisual {project} linked={false} />
-    {#if project.media.length}<p class="media-caption">
-        {project.media[0].caption}
-        {#if project.slug === 'chronicle'}<a href="https://www.openstreetmap.org/copyright"
-            >OpenStreetMap attribution</a
-          >{/if}
-      </p>{/if}
+    {#if project.media.length}
+      {#key project.slug}
+        <ProjectShowcase images={project.media} mapCredit={project.slug === 'chronicle'} />
+      {/key}
+    {:else}
+      <ProjectVisual {project} linked={false} />
+    {/if}
     <div class="case-content">
       <aside>
         <p class="eyebrow">At a glance</p>
@@ -92,15 +93,6 @@
           <h2 id="considerations">Engineering considerations</h2>
           <p>{project.considerations}</p>
         </section>
-        {#each project.media.slice(1) as image}<figure>
-            <img src={image.src} alt={image.alt} loading="lazy" width="1440" height="900" />
-            <figcaption>
-              {image.caption}
-              {#if project.slug === 'chronicle'}<a href="https://www.openstreetmap.org/copyright"
-                  >OpenStreetMap attribution</a
-                >{/if}
-            </figcaption>
-          </figure>{/each}
         <section aria-labelledby="documentation">
           <h2 id="documentation">Go deeper</h2>
           <div class="documentation">
@@ -164,30 +156,9 @@
     padding: clamp(1.5rem, 4vw, 4rem) 8%;
   }
 
-  .case-study :global(.screen-frame) {
-    max-width: 1000px;
-  }
-
-  .case-study :global(.screen-frame > img) {
-    max-height: 570px;
-    object-fit: contain;
-  }
-
-  .media-caption {
-    margin-top: 0.8rem;
-    color: var(--muted);
-    font-size: 0.75rem;
-  }
-
-  .media-caption a,
-  figcaption a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
   .case-content {
     display: grid;
-    grid-template-columns: 0.7fr 1.7fr;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.7fr);
     gap: clamp(2rem, 7vw, 7rem);
     padding-block: 4rem;
   }
@@ -256,26 +227,6 @@
     flex-shrink: 0;
     color: var(--green-dark);
     margin-top: 0.35rem;
-  }
-
-  figure {
-    margin: 0;
-  }
-
-  figure img {
-    width: 100%;
-    height: auto;
-    max-height: 650px;
-    object-fit: contain;
-    border: 1px solid var(--line);
-    border-radius: 0.6rem;
-  }
-
-  figcaption {
-    margin-top: 0.8rem;
-    color: var(--muted);
-    font-size: 0.75rem;
-    line-height: 1.8;
   }
 
   .documentation {

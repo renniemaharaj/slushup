@@ -56,13 +56,26 @@
     <p class="sr-only" aria-live="polite">{visible.length} additional projects</p>
     <div class="repository-grid">
       {#each visible as project}
-        <a class="repository" href={`https://github.com/renniemaharaj/${project.repo}`}>
+        <a
+          class="repository"
+          class:has-banner={project.banner}
+          href={`https://github.com/renniemaharaj/${project.repo}`}
+        >
           <div class="repository-top">
-            <Code2 size={21} strokeWidth={1.4} aria-hidden="true" /><ArrowUpRight
-              size={20}
-              aria-hidden="true"
-            />
+            <Code2 size={21} strokeWidth={1.4} aria-hidden="true" />
+            <ArrowUpRight size={20} aria-hidden="true" />
           </div>
+          {#if project.banner}
+            <img
+              class="repository-banner"
+              src={project.banner.src}
+              width={project.banner.width}
+              height={project.banner.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          {/if}
           <span class="repo-status">{project.status}</span>
           <h3>{project.name}</h3>
           <p>{project.description}</p>
@@ -201,6 +214,17 @@
     width: 100%;
     margin-bottom: 1.7rem;
     color: var(--green-dark);
+  }
+
+  .has-banner .repository-top {
+    margin-bottom: 0.65rem;
+  }
+
+  .repository-banner {
+    width: 100%;
+    height: auto;
+    margin-bottom: 1rem;
+    border-radius: 0.5rem;
   }
 
   .repo-status,

@@ -32,7 +32,8 @@
       search: `${project.overview} ${project.technologies.join(' ')} ${project.ownership}`,
       href: `/projects/${project.slug}/`,
       destination: project.ownership === 'Contributor' ? 'Contribution' : 'Case study',
-      icon: icons[index]
+      icon: icons[index],
+      logo: project.logo
     })),
     ...additionalProjects.map((project, index) => ({
       id: project.repo,
@@ -43,7 +44,8 @@
       search: `${project.technologies} ${project.status}`,
       href: `https://github.com/renniemaharaj/${project.repo}`,
       destination: 'GitHub repository',
-      icon: repositoryIcons[index]
+      icon: repositoryIcons[index],
+      logo: undefined
     }))
   ];
   const categories = ['All', 'Applications', 'Systems', 'Infrastructure'];
@@ -139,7 +141,13 @@
             {project.id === currentSlug ? 'Current project' : project.destination}
           </span>
         </div>
-        <span class="icon-tile" aria-hidden="true"><Icon size={38} strokeWidth={1.5} /></span>
+        <span class="icon-tile" aria-hidden="true">
+          {#if project.logo}
+            <img src={project.logo} alt="" width="48" height="48" loading="lazy" decoding="async" />
+          {:else}
+            <Icon size={38} strokeWidth={1.5} />
+          {/if}
+        </span>
         <ArrowUpRight class="card-arrow" size={19} aria-hidden="true" />
       </a>
     {/each}

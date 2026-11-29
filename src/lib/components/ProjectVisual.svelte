@@ -3,20 +3,28 @@
   import type { Project } from '#lib/content/projects.ts';
 
   let { project, linked = true }: { project: Project; linked?: boolean } = $props();
-  const media = $derived(project.media[0]);
+  const media = $derived(project.media.find((image) => image.cover) ?? project.media[0]);
+  const previews = $derived(project.media.filter((image) => image.featured));
+  const framed = $derived(linked && Boolean(media) && project.slug !== 'aircon');
   const icon = $derived(project.slug === 'frappe-docker' ? Layers3 : Route);
 </script>
 
 {#snippet visual()}
-  <div class={`project-visual ${project.accent}`} class:phone={project.slug === 'aircon'}>
+  <div
+    class={`project-visual ${project.accent}`}
+    class:phone={project.slug === 'aircon'}
+    class:framed
+  >
     {#if media}
       {#if project.slug === 'aircon'}
         <div class="phone-pair">
-          {#each project.media as image}
+          {#each project.media.slice(0, 2) as image (image.src)}
             <img
               src={image.src}
-              width="540"
-              height="1208"
+              srcset={`${image.thumbnail} 270w, ${image.src} ${image.width}w`}
+              sizes="(max-width: 700px) 115px, 170px"
+              width={image.width}
+              height={image.height}
               alt={image.alt}
               loading="lazy"
               decoding="async"
@@ -27,25 +35,33 @@
           ><Network size={15} aria-hidden="true" /> Local connections. Shared Go engine.</span
         >
       {:else}
-        <div class="screen-frame">
-          <div class="screen-top" aria-hidden="true">
-            <span></span><span></span><span></span>
-            <p>{project.name}</p>
+        <div class="screen-stack">
+          <div class="screen-frame" class:with-previews={previews.length > 0}>
+            <div class="screen-top" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <p>{project.name}</p>
+            </div>
+            <img
+              src={media.src}
+              srcset={`${media.thumbnail} ${media.width / 2}w, ${media.src} ${media.width}w`}
+              sizes={linked ? '(max-width: 800px) 90vw, 600px' : '(max-width: 700px) 75vw, 1000px'}
+              alt={media.alt}
+              loading={linked ? 'lazy' : 'eager'}
+              decoding="async"
+              width={media.width}
+              height={media.height}
+            />
           </div>
-          <img
-            src={media.src}
-            alt={media.alt}
-            loading="lazy"
-            decoding="async"
-            width="1440"
-            height={project.slug === 'go-web-framework' ? 1260 : 695}
-          />
         </div>
       {/if}
     {:else}
       {@const Icon = icon}
       <div class="architecture">
-        <Icon size={32} strokeWidth={1.2} aria-hidden="true" />
+        {#if project.logo}
+          <img src={project.logo} alt="" width="76" height="76" loading="lazy" decoding="async" />
+        {:else}
+          <Icon size={32} strokeWidth={1.2} aria-hidden="true" />
+        {/if}
         <span class="architecture-heading">{project.name}</span>
         <div class="flow">
           {#each project.flow as item, index}
@@ -56,24 +72,57 @@
         <span class="architecture-caption">Architecture overview</span>
       </div>
     {/if}
-    {#if linked}<span class="visual-arrow" aria-hidden="true"><ArrowUpRight size={23} /></span>{/if}
+    {#if linked && !framed}
+      <span class="visual-arrow" aria-hidden="true"><ArrowUpRight size={23} /></span>
+    {/if}
   </div>
 {/snippet}
 
 {#if linked}
-  <a
-    class="visual-link"
-    href={`/projects/${project.slug}/`}
-    aria-label={`Explore ${project.name} case study`}>{@render visual()}</a
-  >
+  <div class="visual-group">
+    <a
+      class="visual-link"
+      href={`/projects/${project.slug}/`}
+      aria-label={`Explore ${project.name} case study`}
+    >
+      {@render visual()}
+    </a>
+    {#if previews.length}
+      <div class="screen-previews">
+        {#each previews as image (image.src)}
+          <a
+            href={image.src}
+            aria-label={`Open full-size screenshot of ${image.label}`}
+            data-sveltekit-reload
+          >
+            <img
+              src={image.thumbnail}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        {/each}
+      </div>
+    {/if}
+  </div>
 {:else}
   {@render visual()}
 {/if}
 
 <style>
+  .visual-group {
+    display: grid;
+    gap: clamp(0.75rem, 1.7vw, 1.6rem);
+    min-width: 0;
+  }
+
   .visual-link {
     display: block;
     min-width: 0;
+    border-radius: var(--radius);
   }
 
   .project-visual {
@@ -95,6 +144,38 @@
 
   .stone {
     background: #e4dfd5;
+  }
+
+  .screen-stack {
+    width: 100%;
+  }
+
+  .screen-previews {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.55rem, 1.2vw, 0.9rem);
+  }
+
+  .screen-previews a {
+    display: block;
+    overflow: hidden;
+    border: 1px solid #213e3133;
+    border-radius: clamp(0.45rem, 1vw, 0.85rem);
+    box-shadow: 0 6px 14px #0b241c29;
+    transition: transform var(--normal);
+  }
+
+  .screen-previews a:hover {
+    transform: translateY(-3px);
+  }
+
+  .screen-previews img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.86;
+    object-fit: cover;
+    object-position: top;
+    background: #101211;
   }
 
   .screen-frame {
@@ -138,6 +219,55 @@
   .screen-frame > img {
     width: 100%;
     height: auto;
+  }
+
+  .project-visual.framed {
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .framed .screen-frame {
+    background: #121617;
+    border-color: #20372b4d;
+    border-radius: clamp(0.75rem, 1.5vw, 1.1rem);
+    box-shadow:
+      0 19px 36px #0b241c2b,
+      0 3px 11px #0b241c33;
+  }
+
+  .framed .screen-top {
+    height: clamp(22px, 2.6vw, 29px);
+    gap: 6px;
+    background: #242d32;
+    border-bottom-color: #313b40;
+  }
+
+  .framed .screen-top p {
+    color: #f1f3f0;
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+
+  .framed .screen-top > span {
+    width: 7px;
+    height: 7px;
+    background: #f27672;
+  }
+
+  .framed .screen-top > span:nth-child(2) {
+    background: #edbd5e;
+  }
+
+  .framed .screen-top > span:nth-child(3) {
+    background: #5ec887;
+  }
+
+  .framed .with-previews > img {
+    aspect-ratio: 1.48;
+    object-fit: cover;
+    object-position: top;
   }
 
   .phone-pair {

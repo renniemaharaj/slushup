@@ -69,6 +69,114 @@ test('services remain keyboard operable and repository filters update the galler
   await expect(page.locator('.repository-grid > a')).toHaveCount(6);
 });
 
+test('screenshot links open full-size images after hydration', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#work');
+  const cookieBanner = page.locator('.banner.cookie');
+  await cookieBanner.getByRole('button', { name: 'Reject optional' }).click();
+  await expect(cookieBanner).toHaveCount(0);
+
+  await page
+    .getByRole('link', { name: 'Open full-size screenshot of Custom page browser' })
+    .click();
+  await expect(page).toHaveURL(/\/projects\/framework-custom-pages\.webp$/);
+  await expect(page.locator('img')).toHaveJSProperty('naturalWidth', 1440);
+
+  await page.goto('/projects/go-web-framework/#screenshots');
+  await page.getByRole('button', { name: 'Storefront', exact: true }).click();
+  await page.getByRole('link', { name: 'Open full-size screenshot of Storefront' }).click();
+  await expect(page).toHaveURL(/\/projects\/framework-store\.webp$/);
+  await expect(page.locator('img')).toHaveJSProperty('naturalWidth', 1440);
+});
+
+test('scrolling the interface steps advances the sticky screenshot', async ({ page }) => {
+  await page.goto('/projects/go-web-framework/#screenshots');
+  const gallery = page.getByRole('region', { name: 'Explore the interface' });
+  const stage = gallery.locator('.stage');
+  const builder = gallery.getByRole('button', { name: 'Visual page builder', exact: true });
+  const drawer = gallery.getByRole('button', { name: 'Sites drawer', exact: true });
+  const stagePositions: number[] = [];
+
+  await expect(stage).toHaveCSS('position', 'sticky');
+  for (const step of [builder, drawer]) {
+    await step.evaluate((button) => {
+      const chapter = button.closest('li')!;
+      window.scrollBy({ top: chapter.getBoundingClientRect().top - 215, behavior: 'instant' });
+    });
+    await expect(step).toHaveAttribute('aria-current', 'step');
+    stagePositions.push((await stage.boundingBox())!.y);
+  }
+  expect(stagePositions[1]).toBeCloseTo(stagePositions[0], 0);
+  await expect(
+    gallery.getByRole('img', { name: /Sites drawer open over the landing page/ })
+  ).toBeVisible();
+});
+
+test('mobile interface showcase has previous and next controls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/projects/go-web-framework/#screenshots');
+  const gallery = page.getByRole('region', { name: 'Explore the interface' });
+  const previous = gallery.getByRole('button', { name: 'Previous screenshot' });
+  const next = gallery.getByRole('button', { name: 'Next screenshot' });
+  await expect(previous).toBeDisabled();
+  await expect(gallery.getByRole('heading', { name: 'Landing page' })).toBeVisible();
+
+  await next.click();
+  await expect(gallery.getByRole('heading', { name: 'Visual page builder' })).toBeVisible();
+  await expect(
+    gallery.getByRole('link', { name: 'Open full-size screenshot of Visual page builder' })
+  ).toHaveAttribute('href', '/projects/framework-builder.webp');
+
+  await previous.click();
+  await expect(gallery.getByRole('heading', { name: 'Landing page' })).toBeVisible();
+});
+
+test('framework previews lead to screenshots without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 }
+  });
+  const page = await context.newPage();
+
+  try {
+    await page.goto('/');
+    const framework = page.locator('#work article').filter({
+      has: page.getByRole('heading', { name: 'Go Web Framework', exact: true })
+    });
+    const storefrontPreview = framework.getByRole('link', {
+      name: 'Open full-size screenshot of Storefront'
+    });
+    await expect(storefrontPreview).toHaveAttribute('href', '/projects/framework-store.webp');
+    await expect(
+      framework.getByRole('list', { name: 'Go Web Framework technologies' })
+    ).toContainText('PostgreSQL');
+
+    const galleryLink = framework.getByRole('link', { name: 'Explore the interface' });
+    const galleryUrl = await galleryLink.getAttribute('href');
+    expect(galleryUrl).toBe('/projects/go-web-framework/#screenshots');
+    await page.goto(galleryUrl!);
+
+    const gallery = page.getByRole('region', { name: 'Explore the interface' });
+    const cover = gallery.getByRole('img', { name: /demo landing page/ });
+    await expect
+      .poll(() => cover.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+
+    await gallery.getByText('All screenshots', { exact: true }).click();
+    const storefront = gallery.getByRole('link', { name: 'Storefront', exact: true });
+    await expect(gallery.getByRole('list').getByRole('link')).toHaveCount(7);
+
+    const imageUrl = await storefront.getAttribute('href');
+    expect(imageUrl).toBe('/projects/framework-store.webp');
+    const response = await page.request.get(imageUrl!);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()['content-type']).toContain('image/webp');
+  } finally {
+    await context.close();
+  }
+});
+
 for (const project of projects) {
   test(`${project.name} has a prerendered case study and working source links`, async ({
     page,

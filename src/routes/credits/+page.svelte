@@ -40,7 +40,7 @@
     </p>
   </section>
   <section>
-    <h2>Original interface captures</h2>
+    <h2>Interface captures &amp; project artwork</h2>
     <ul>
       <li>
         <a href="https://github.com/renniemaharaj/go-web-framework/blob/main/assets/README.md"
@@ -50,8 +50,8 @@
       <li>
         <a href="https://github.com/renniemaharaj/aircon/blob/main/docs/images/README.md"
           >Aircon screenshots</a
-        > are earlier physical Android test captures. They illustrate the documented interface and may
-        differ from the current application.
+        > include onboarding, voice calls, and earlier Android device tests. The test captures may differ
+        from the current interface.
       </li>
       <li>
         <a href="https://github.com/renniemaharaj/chronicle/blob/main/docs/assets.md"
@@ -59,18 +59,31 @@
         >
         are original interface captures from the repository. Map data ©
         <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available
-        under the Open Database License. Original screenshot map attribution is retained.
+        under the Open Database License. The project mark also comes from Chronicle.
       </li>
       <li>
-        <a href="https://github.com/ystyle/jvms/pull/75">JVMS terminal UI screenshot</a> was supplied
+        <a href="https://github.com/ystyle/jvms/pull/75">JVMS terminal UI screenshots</a> were supplied
         by Rennie with his upstream contribution. JVMS remains the work of its upstream maintainers and
         contributors.
       </li>
+      <li>
+        The <a href="https://github.com/renniemaharaj/go-api-kit/blob/main/dist/assets/v8.png"
+          >Go API Kit mark</a
+        >
+        comes from the application repository. The
+        <a
+          href="https://github.com/renniemaharaj/superset-docker/blob/main/docs/images/superset-banner.png"
+          >Superset Docker README banner</a
+        > features Apache Superset branding. Apache Superset retains its own trademarks.
+      </li>
     </ul>
     <p>
-      Images are resized and encoded as WebP for delivery. Architecture compositions for Go API Kit
-      and Frappe Docker are explanatory diagrams based on the documented systems, not application
-      screenshots.
+      Interface captures are resized and encoded as WebP for delivery. The Go API Kit and Frappe
+      Docker diagrams illustrate the documented architecture.
+    </p>
+    <p>
+      Technology badges use marks from <a href="https://github.com/devicons/devicon">Devicon</a>.
+      View the <a href="/technologies/DEVICON-LICENSE.txt">Devicon license</a>.
     </p>
   </section>
   <section>
