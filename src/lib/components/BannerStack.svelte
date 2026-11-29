@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import { onMount } from 'svelte';
   import PromotionBanner from './PromotionBanner.svelte';
   import CookieBanner from './CookieBanner.svelte';
@@ -24,7 +25,11 @@
 
   const scheduled = $derived(activePromotions(promotions, now));
   const visible = $derived(
-    scheduled.filter((promotion) => dismissed[promotion.id] !== promotionVersion(promotion))
+    scheduled.filter(
+      (promotion) =>
+        promotion.ctaHref !== page.url.pathname &&
+        dismissed[promotion.id] !== promotionVersion(promotion)
+    )
   );
 
   function readDismissals() {

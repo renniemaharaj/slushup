@@ -122,8 +122,9 @@ test('promotion is reachable and offers an email application without JavaScript'
   const page = await context.newPage();
 
   try {
-    await page.goto('/#light-up-trinidad');
-    await expect(page).toHaveURL(/#light-up-trinidad$/);
+    const response = await page.goto('/light-up-trinidad');
+    expect(response?.ok()).toBe(true);
+    await expect(page).toHaveURL(/\/light-up-trinidad\/$/);
     const promotion = page.getByRole('region', { name: 'Light Up Trinidad 2028.' });
     await expect(promotion).toBeVisible();
     await expect(promotion.getByRole('list', { name: 'Businesses online' })).toContainText(

@@ -1,5 +1,7 @@
 import { profile } from './profile.ts';
 
+export const campaignPath = '/light-up-trinidad/';
+
 const applicationSubject = 'Light Up Trinidad 2028 application';
 const applicationBody = [
   'Hi Rennie, I would like to apply for Light Up Trinidad 2028.',

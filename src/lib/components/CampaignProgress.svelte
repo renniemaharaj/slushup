@@ -9,6 +9,10 @@
   } from '#lib/content/campaign-progress.ts';
   import type { CampaignMap } from '#lib/maps/campaign.ts';
 
+  let { standalone = false }: { standalone?: boolean } = $props();
+  const heading = $derived(standalone ? 'h2' : 'h3');
+  const businessHeading = $derived(standalone ? 'h3' : 'h4');
+
   let mapContainer: HTMLDivElement;
   let controller = $state<CampaignMap>();
   let status = $state<'waiting' | 'loading' | 'ready' | 'error'>('waiting');
@@ -78,7 +82,7 @@
   <div class="progress-heading">
     <div>
       <p class="eyebrow">Watch the lights come on</p>
-      <h3 id="progress-title">One business at a time.</h3>
+      <svelte:element this={heading} id="progress-title">One business at a time.</svelte:element>
       <p>Each light is a business with a website. This is where we’ve started.</p>
     </div>
     <div class="progress-count">
@@ -143,7 +147,9 @@
         <div class="business-location">
           <span class="business-light" aria-hidden="true"></span>
           <div>
-            <h4>{business.name}</h4>
+            <svelte:element this={businessHeading} class="business-name"
+              >{business.name}</svelte:element
+            >
             <p>{business.village}</p>
           </div>
         </div>
@@ -181,10 +187,12 @@
     color: #a02f27;
   }
 
-  h3 {
+  #progress-title {
     margin-bottom: 0.6rem;
     font-size: clamp(1.7rem, 3vw, 2.5rem);
     font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
   }
 
   .progress-heading > div > p:not(.eyebrow) {
@@ -372,9 +380,11 @@
     gap: 0.8rem;
   }
 
-  h4 {
+  .business-name {
     margin: 0 0 0.2rem;
     font-size: 1rem;
+    line-height: inherit;
+    letter-spacing: inherit;
   }
 
   .business-location p,

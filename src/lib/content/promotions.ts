@@ -1,3 +1,5 @@
+import { campaignPath } from './promotion.ts';
+
 export interface Promotion {
   id: string;
   title: string;
@@ -27,7 +29,7 @@ export const promotions: Promotion[] = [
     enabled: true,
     priority: 100,
     ctaLabel: 'Explore the offer',
-    ctaHref: '/#light-up-trinidad'
+    ctaHref: campaignPath
   }
 ];
 

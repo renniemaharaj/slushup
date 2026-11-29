@@ -89,9 +89,9 @@
   <section>
     <h2>Portrait &amp; type</h2>
     <p>
-      Rennie’s supplied portrait matches his <a href="https://github.com/renniemaharaj"
-        >GitHub profile image</a
-      >. Manrope is served locally under the
+      Rennie supplied the office portrait. The About section uses his
+      <a href="https://github.com/renniemaharaj">GitHub profile image</a>. Manrope is served locally
+      under the
       <a href="/fonts/MANROPE-LICENSE.txt">SIL Open Font License</a>. Georgia uses the reader’s
       installed system font. No third-party font service is contacted.
     </p>

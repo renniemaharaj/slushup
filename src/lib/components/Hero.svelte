@@ -30,12 +30,12 @@
       <div class="hero-portrait" data-reveal>
         <div class="portrait-frame" data-parallax>
           <img
-            src="/projects/rennie-maharaj.webp"
-            srcset="/projects/rennie-maharaj-small.webp 230w, /projects/rennie-maharaj.webp 460w"
-            sizes="(max-width: 700px) 260px, 420px"
-            width="460"
-            height="460"
-            alt="Rennie Maharaj"
+            src="/projects/rennie-maharaj-office.webp"
+            srcset="/projects/rennie-maharaj-office-small.webp 360w, /projects/rennie-maharaj-office.webp 810w"
+            sizes="(max-width: 700px) 310px, 480px"
+            width="810"
+            height="1080"
+            alt="Rennie Maharaj at TheWriterCo"
             fetchpriority="high"
           />
         </div>
@@ -148,6 +148,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 28%;
   }
 
   .portrait-note {

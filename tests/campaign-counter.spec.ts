@@ -17,13 +17,13 @@ test('reduced motion and no JavaScript show the true remaining count immediately
   browser
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#light-up-trinidad');
+  await page.goto('/light-up-trinidad/');
   await expect(page.locator('.remaining-spots')).toHaveAttribute('data-value', '999');
 
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const staticPage = await context.newPage();
-    await staticPage.goto('/#light-up-trinidad');
+    await staticPage.goto('/light-up-trinidad/');
     await expect(staticPage.locator('.remaining-spots')).toHaveAttribute('data-value', '999');
     await expect(staticPage.getByRole('progressbar')).toHaveAttribute('value', '1');
     await expect(staticPage.getByRole('progressbar')).toHaveAttribute('max', '1000');

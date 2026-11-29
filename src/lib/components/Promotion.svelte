@@ -3,9 +3,19 @@
   import { promotion } from '#lib/content/promotion.ts';
   import CampaignProgress from './CampaignProgress.svelte';
   import RemainingSpots from './RemainingSpots.svelte';
+
+  let { standalone = false }: { standalone?: boolean } = $props();
+  const heading = $derived(standalone ? 'h1' : 'h2');
+  const sectionHeading = $derived(standalone ? 'h2' : 'h3');
+  const itemHeading = $derived(standalone ? 'h3' : 'h4');
 </script>
 
-<section id="light-up-trinidad" class="section promotion" aria-labelledby="promotion-title">
+<section
+  id="light-up-trinidad"
+  class="section promotion"
+  class:standalone
+  aria-labelledby="promotion-title"
+>
   <div class="container">
     <div class="campaign-meta">
       <p>A TheWriterCo initiative · Trinidad &amp; Tobago</p>
@@ -15,7 +25,9 @@
     <div class="campaign-intro">
       <div>
         <p class="eyebrow">A little help getting started</p>
-        <h2 id="promotion-title">Light Up<br />Trinidad <span class="serif">2028.</span></h2>
+        <svelte:element this={heading} id="promotion-title" class="campaign-title">
+          Light Up<br />Trinidad <span class="serif">2028.</span>
+        </svelte:element>
         <p class="campaign-description">
           Starting a business takes a lot. Getting your first website should be one less thing to
           figure out.
@@ -35,17 +47,20 @@
       </div>
     </div>
 
-    <CampaignProgress />
+    <CampaignProgress {standalone} />
 
     <div class="campaign-details">
       <div>
-        <h3>What’s included</h3>
+        <svelte:element this={sectionHeading} class="detail-heading">What’s included</svelte:element
+        >
         <ol class="benefits">
           {#each promotion.benefits as benefit, index}
             <li>
               <span class="benefit-number" aria-hidden="true">0{index + 1}</span>
               <div>
-                <h4>{benefit.title}</h4>
+                <svelte:element this={itemHeading} class="item-heading"
+                  >{benefit.title}</svelte:element
+                >
                 <p>{benefit.description}</p>
               </div>
             </li>
@@ -53,7 +68,9 @@
         </ol>
       </div>
       <div class="eligibility">
-        <h3>Is this for you?</h3>
+        <svelte:element this={sectionHeading} class="detail-heading"
+          >Is this for you?</svelte:element
+        >
         <p>We’re looking for:</p>
         <ul>
           {#each promotion.eligibility as requirement}
@@ -64,7 +81,9 @@
           {/each}
         </ul>
         <div class="scope-note">
-          <h4>Need something more involved?</h4>
+          <svelte:element this={itemHeading} class="item-heading"
+            >Need something more involved?</svelte:element
+          >
           <p>
             Backend development and application infrastructure are outside this offer. We can
             discuss that work separately, billed hourly based on the scope and effort.
@@ -91,6 +110,10 @@
     border-block: 1px solid #d9d1c5;
   }
 
+  .promotion.standalone {
+    padding-top: clamp(6.5rem, 10vw, 9.5rem);
+  }
+
   .campaign-meta {
     display: flex;
     flex-wrap: wrap;
@@ -114,13 +137,14 @@
     color: var(--campaign-red);
   }
 
-  h2 {
+  .campaign-title {
     font-size: clamp(3.5rem, 6.3vw, 6rem);
+    font-weight: 500;
     line-height: 1.03;
     letter-spacing: -0.065em;
   }
 
-  h2 span {
+  .campaign-title span {
     color: var(--campaign-red);
     white-space: nowrap;
   }
@@ -191,16 +215,20 @@
     border-top: 1px solid #cec7bb;
   }
 
-  h3 {
+  .detail-heading {
     margin-bottom: 1.5rem;
     font-size: 1.4rem;
     font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
   }
 
-  h4 {
+  .item-heading {
     margin: 0 0 0.5rem;
     font-size: 1rem;
     font-weight: 700;
+    line-height: inherit;
+    letter-spacing: inherit;
   }
 
   .benefits,
@@ -283,6 +311,10 @@
   }
 
   @media (max-width: 800px) {
+    .campaign-title {
+      font-size: clamp(2.75rem, 10vw, 3.5rem);
+    }
+
     .campaign-intro,
     .campaign-details {
       grid-template-columns: 1fr;
