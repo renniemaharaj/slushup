@@ -5,7 +5,7 @@
   import { profile } from '#lib/content/profile.ts';
 </script>
 
-<section id="hero" class="hero" aria-labelledby="hero-title">
+<section id="hero" class="hero dark" aria-labelledby="hero-title">
   <div class="container">
     <div class="hero-kicker">
       <p>Independent thinking. Practical software.</p>
@@ -23,7 +23,7 @@
           integrations. Maintainable by design. Straightforward to operate.
         </p>
         <div class="actions">
-          <Button href="/#work">Explore my work</Button>
+          <Button href="/#work" variant="secondary">Explore my work</Button>
           <Button href="/#services" variant="text">Engineering services</Button>
         </div>
       </div>
@@ -67,9 +67,19 @@
 
 <style>
   .hero {
+    --hero-accent: #ffd29f;
+    --hero-line: #fff1df3d;
+    --on-dark: #f3e8dd;
+
     overflow: clip;
-    padding-top: 9.5rem;
-    background: var(--ivory);
+    padding-top: clamp(7.5rem, 10vw, 9.5rem);
+    background-color: #161520;
+    background-image:
+      linear-gradient(90deg, #14131eeb, #14131ec7 32%, #14131e29 68%, #14131e40),
+      linear-gradient(180deg, #14131e7a, #14131e00 32%, #14131e14 58%, #14131ef5),
+      url('/campaign/light-up-trinidad-hero.webp');
+    background-position: 77% center;
+    background-size: cover;
   }
 
   .hero-kicker,
@@ -83,8 +93,8 @@
 
   .hero-kicker {
     padding-bottom: 1.1rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--muted);
+    border-bottom: 1px solid var(--hero-line);
+    color: var(--on-dark);
   }
 
   .hero-kicker a,
@@ -106,6 +116,7 @@
   .eyebrow {
     font-size: 0.85rem;
     margin-bottom: 1.6rem;
+    color: var(--hero-accent);
   }
 
   h1 {
@@ -116,7 +127,7 @@
   }
 
   h1 > span {
-    color: var(--green);
+    color: var(--hero-accent);
   }
 
   .hero-positioning {
@@ -139,9 +150,11 @@
 
   .portrait-frame {
     overflow: hidden;
-    border-radius: 45% 45% 1.5rem 1.5rem;
-    background: #d1d5ca;
-    aspect-ratio: 0.92;
+    border: 1px solid var(--hero-line);
+    border-radius: 8rem 8rem 1.4rem 1.4rem;
+    background: #251e26;
+    box-shadow: 0 1.5rem 4rem #100d17a6;
+    aspect-ratio: 0.98;
   }
 
   .portrait-frame img {
@@ -160,13 +173,14 @@
     margin: -1.8rem 0 0 -1.5rem;
     padding: 1.4rem 1.6rem;
     color: var(--ivory);
-    background: var(--forest);
+    background: #221d27;
+    border: 1px solid var(--hero-line);
     border-radius: 0.8rem;
     box-shadow: var(--shadow);
   }
 
   .note-mark {
-    color: var(--lime);
+    color: var(--hero-accent);
     font-size: 2rem;
   }
 
@@ -186,19 +200,19 @@
     align-items: center;
     margin-top: 1.1rem;
     font-size: var(--text-small);
-    color: var(--muted);
+    color: var(--on-dark);
   }
 
   .hero-bottom {
     padding-block: 1.4rem;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--hero-line);
   }
 
   .circle {
     display: grid;
     width: 38px;
     height: 38px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--hero-line);
     border-radius: 50%;
     place-items: center;
   }
@@ -210,7 +224,7 @@
 
   @media (max-width: 900px) {
     .hero {
-      padding-top: 7.5rem;
+      background-position: 64% center;
     }
 
     .hero-grid {
@@ -227,6 +241,14 @@
   }
 
   @media (max-width: 700px) {
+    .hero {
+      padding-top: 6.5rem;
+      background-image:
+        linear-gradient(180deg, #14131eed, #14131ecf 34%, #14131e55 70%, #14131ef5),
+        url('/campaign/light-up-trinidad-hero.webp');
+      background-position: 55% center;
+    }
+
     .hero-kicker > a {
       display: none;
     }
@@ -238,7 +260,7 @@
     }
 
     h1 {
-      font-size: clamp(4.8rem, 16vw, 7rem);
+      font-size: clamp(3.7rem, 14vw, 6rem);
     }
 
     .hero-portrait {
@@ -248,7 +270,7 @@
 
     .portrait-frame {
       aspect-ratio: 1.15;
-      border-radius: 6rem 6rem 1rem 1rem;
+      border-radius: 5.5rem 5.5rem 1rem 1rem;
     }
 
     .hero-bottom {
