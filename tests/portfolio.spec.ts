@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { projects } from '../src/lib/content/projects';
+import { policies } from '../src/lib/content/policies';
 
 for (const width of [360, 390, 768, 1024, 1440, 1920]) {
   test(`portfolio stays within the viewport at ${width}px`, async ({ page }) => {
@@ -25,7 +26,9 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     );
     expect(failures).toEqual([]);
     await expect(page.locator('a[href*="instagram"]')).toHaveCount(0);
-    await expect(page.locator('#contact a[href="tel:+18685799523"]')).toBeVisible();
+    const phone = page.locator('#contact a[href="tel:+18683799523"]');
+    await expect(phone).toBeVisible();
+    await expect(phone).toHaveText('+1 (868) 379-9523');
     await expect(
       page.locator('#contact a[href="mailto:rvesprey@gmail.com"]').first()
     ).toBeVisible();
@@ -312,7 +315,22 @@ test('social metadata, sitemap, media credits, and missing pages are correct', a
   expect(html).toContain('https://thewriterco.com/og-rennie.jpg');
   expect(html).not.toMatch(/instagram\.com|forms\.google|docs\.google\.com\/forms/i);
   const sitemap = await request.get('/sitemap.xml');
-  expect(await sitemap.text()).toContain('/projects/go-api-kit/');
+  expect(sitemap.ok()).toBe(true);
+  expect(sitemap.headers()['content-type']).toContain('xml');
+  const xml = await sitemap.text();
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  const paths = [
+    '/',
+    '/credits/',
+    '/light-up-trinidad/',
+    ...projects.map(({ slug }) => `/projects/${slug}/`),
+    ...policies.map(({ slug }) => `/${slug}/`)
+  ];
+  const origin = 'https://thewriterco.com';
+  expect(urls.sort()).toEqual(paths.map((path) => `${origin}${path}`).sort());
+  const robots = await request.get('/robots.txt');
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
   expect((await request.get('/og-rennie.jpg')).status()).toBe(200);
   await page.goto('/credits/');
   await expect(page.getByRole('link', { name: 'OpenStreetMap contributors' })).toHaveAttribute(

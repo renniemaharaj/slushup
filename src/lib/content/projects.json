@@ -95,7 +95,13 @@
         "url": "https://github.com/renniemaharaj/go-web-framework#container-orchestration--gateway"
       }
     ],
-    "accent": "sage"
+    "accent": "sage",
+    "seo": {
+      "title": "Go Web Framework for Multi-Tenant Applications",
+      "description": "See how a self-hosted Go and React framework separates tenant databases and supports real-time web applications on one shared platform.",
+      "imageAlt": "Go Web Framework visual page builder with inline editing controls"
+    },
+    "related": "go-api-kit"
   },
   {
     "slug": "aircon",
@@ -175,7 +181,13 @@
         "url": "https://github.com/renniemaharaj/aircon/blob/main/docs/images/README.md"
       }
     ],
-    "accent": "mint"
+    "accent": "mint",
+    "seo": {
+      "title": "Aircon Wi-Fi Direct and Local Networking",
+      "description": "Aircon connects Android and Linux devices over Wi-Fi and Wi-Fi Direct. Explore its shared Go engine for discovery, identity, and encrypted communication.",
+      "imageAlt": "Aircon Android screens for encrypted messaging and creating a local community"
+    },
+    "related": "jvms"
   },
   {
     "slug": "chronicle",
@@ -229,7 +241,13 @@
       }
     ],
     "accent": "stone",
-    "logo": "/projects/chronicle-brand.svg"
+    "logo": "/projects/chronicle-brand.svg",
+    "seo": {
+      "title": "Chronicle Research and Timeline Workspace",
+      "description": "Chronicle is a local research workspace for building source-backed timelines, maps, and stories. Explore its Go backend and evidence model.",
+      "imageAlt": "Chronicle interface showing a map of Rome beside a source-backed story"
+    },
+    "related": "go-web-framework"
   },
   {
     "slug": "go-api-kit",
@@ -264,7 +282,13 @@
       }
     ],
     "accent": "sage",
-    "logo": "/projects/go-api-kit-icon.webp"
+    "logo": "/projects/go-api-kit-icon.webp",
+    "seo": {
+      "title": "Go API Kit HTTP Backend Toolkit",
+      "description": "Go API Kit builds on net/http with direct handler registration, middleware, and JSON helpers. See how it keeps Go backend services small and explicit.",
+      "imageAlt": "Go API Kit project icon"
+    },
+    "related": "go-web-framework"
   },
   {
     "slug": "frappe-docker",
@@ -294,29 +318,40 @@
         "url": "https://github.com/renniemaharaj/frappe#configuration"
       }
     ],
-    "accent": "mint"
+    "accent": "mint",
+    "seo": {
+      "title": "Frappe Docker for ERPNext Development",
+      "description": "A Docker Compose environment for Frappe and ERPNext development, with repeatable site provisioning, persistent storage, and configurable applications.",
+      "imageAlt": "Frappe Docker architecture diagram for the Compose environment"
+    },
+    "related": "go-api-kit"
   },
   {
     "slug": "jvms",
     "name": "JVMS",
     "category": "Open source & developer tooling",
     "group": "Systems",
-    "summary": "Contributing to a better Java development workflow.",
-    "overview": "Contributions to the upstream JVMS Java version manager, spanning platform/provider architecture, provider streaming, concurrency, caching, and terminal interface work.",
-    "problem": "Help an existing Java version manager support broader provider choices and a more dependable, usable developer workflow.",
-    "architecture": "The upstream application separates platform concerns and JDK providers, with version discovery and download workflows exposed through command-line and terminal interfaces. My work is tracked through public pull requests.",
+    "summary": "Platform architecture, terminal tooling, and open-source maintenance for the upstream Java version manager.",
+    "overview": "JVMS installs and switches Java Development Kit (JDK) versions. I contributed an interactive terminal UI, improved how the JDK catalog is fetched and cached, and led the platform and provider refactor released in v2.1.20.",
+    "problem": "The terminal picker needed a responsive way to load JDK versions from several sources. At the same time, CLI operations depended on native Windows behavior. Supporting more backends required a shared interface that preserved familiar commands and version selection.",
+    "architecture": "I routed CLI and terminal UI operations through a platform provider and moved native Windows behavior into its own layer. The CLI handles arguments, version resolution, and user-facing messages. The provider handles platform-specific JDK operations, while separate catalog providers fetch available versions.",
     "technologies": ["Go", "Java tooling", "Concurrency", "Caching", "Terminal UI"],
     "highlights": [
-      "Platform and provider architecture contributions.",
-      "JDK provider streaming and related concurrency/cache fixes.",
-      "Terminal UI work documented in the upstream pull-request history."
+      "Added a terminal picker for installing and switching JDKs, with a 24-hour catalog cache and an explicit refresh through the existing rls command.",
+      "Coordinated background preloading and cache invalidation with a shared lock so refreshes can reuse freshly fetched results.",
+      "Standardized JDK catalog providers so results can stream while slower sources load and provider errors can reach the caller.",
+      "Added regression coverage for version selection, manually installed JDK folders, configuration compatibility, and provider behavior."
     ],
-    "considerations": "JVMS is maintained upstream by ystyle and its contributors. This case study describes my contributions; I do not claim ownership or sole authorship of the project. Consult each linked pull request for its current review and merge status.",
+    "considerations": "The v2.1.20 release shipped with a native Windows provider. The new interface made backends such as SDKMAN possible as follow-up work. On unsupported platforms, the release reports that constraint explicitly. Bare numbers still select Java versions, and a # prefix selects a numbered catalog row.",
     "repo": "ystyle/jvms",
-    "status": "Upstream contributions",
+    "status": "Official upstream collaborator",
     "license": "MIT",
-    "ownership": "Contributor",
-    "flow": ["JDK providers", "Version manager", "CLI + terminal UI"],
+    "ownership": "Upstream project",
+    "flow": [
+      "CLI and terminal UI",
+      "Platform provider interface",
+      "Native Windows operations and JDK catalogs"
+    ],
     "media": [
       {
         "src": "/projects/jvms-tui.webp",
@@ -362,8 +397,20 @@
       {
         "label": "#78 · Platform/provider architecture",
         "url": "https://github.com/ystyle/jvms/pull/78"
+      },
+      {
+        "label": "v2.1.20 release notes",
+        "url": "https://github.com/ystyle/jvms/releases/tag/v2.1.20"
       }
     ],
-    "accent": "stone"
+    "accent": "stone",
+    "seo": {
+      "title": "JVMS Java Version Manager",
+      "description": "Rennie Maharaj’s upstream JVMS case study covers JDK caching, terminal UI, the v2.1.20 provider refactor, and his appointment as repository collaborator.",
+      "imageAlt": "JVMS terminal interface showing an interactive JDK version picker"
+    },
+    "related": "aircon",
+    "repositoryRole": "Open-Source Collaborator & Maintainer",
+    "upstreamMaintainer": "ystyle"
   }
 ]

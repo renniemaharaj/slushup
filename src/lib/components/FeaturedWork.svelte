@@ -44,7 +44,7 @@
             <div class="project-title">
               <h3>{project.name}</h3>
               <span class="status">
-                {project.ownership === 'Contributor' ? 'Contributor' : project.status}
+                {project.status}
               </span>
             </div>
             <p class="project-summary">{project.summary}</p>

@@ -28,6 +28,10 @@ export interface Project {
   status: string;
   license: string;
   ownership: string;
+  repositoryRole?: string;
+  upstreamMaintainer?: string;
+  seo: { title: string; description: string; imageAlt: string };
+  related: string;
   flow: string[];
   media: ProjectMedia[];
   logo?: string;

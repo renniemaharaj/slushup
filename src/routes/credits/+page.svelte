@@ -7,7 +7,7 @@
 <SEO
   title="Sources & media credits | Rennie Maharaj"
   description="Repository sources, project ownership, licenses, and credits for the original screenshots used in Rennie Maharaj’s portfolio."
-  path="/credits/"
+  name="Sources & media credits"
 />
 <main id="main" class="credits container" tabindex="-1">
   <p class="eyebrow">A note on the source</p>
@@ -20,9 +20,9 @@
     <h2>Project documentation &amp; licenses</h2>
     <p>
       The five personal featured repositories have verified MIT licenses. JVMS is an upstream
-      MIT-licensed project by ystyle and contributors; Rennie’s role is contributor. Frappe and
-      ERPNext are upstream projects: the featured Frappe Docker work is Rennie’s independent
-      deployment environment.
+      MIT-licensed project by ystyle and contributors. Rennie is an official repository collaborator
+      and maintainer. Frappe and ERPNext are upstream projects: the featured Frappe Docker work is
+      Rennie’s independent deployment environment.
     </p>
     <ul>
       {#each projects as project}<li>

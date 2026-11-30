@@ -73,6 +73,39 @@ test('cookie rejection persists and customization can later change individual ca
   ).toMatchObject({ analytics: true, marketing: false });
 });
 
+test('the first paint shows only banners due for this visit', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-15T16:00:00Z') });
+  await page.route('**/_app/**', (route) => {
+    if (route.request().resourceType() === 'script') {
+      return route.abort();
+    }
+    return route.continue();
+  });
+
+  await page.goto('/');
+  await expect(page.locator('.banner.promotion')).toBeVisible();
+  await expect(page.locator('.banner.cookie')).toBeVisible();
+
+  await page.evaluate(
+    ({ consentKey, dismissalKey }) => {
+      localStorage.setItem(dismissalKey, '1');
+      localStorage.setItem(
+        consentKey,
+        JSON.stringify({
+          version: 1,
+          necessary: true,
+          analytics: false,
+          marketing: false,
+          updatedAt: new Date().toISOString()
+        })
+      );
+    },
+    { consentKey, dismissalKey }
+  );
+  await page.reload();
+  await expect(page.locator('.banner-region')).toHaveCSS('height', '0px');
+});
+
 for (const width of [360, 768, 1440]) {
   test(`banner lane stays clear of navigation at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });

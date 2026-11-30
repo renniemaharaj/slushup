@@ -19,8 +19,8 @@
         <h1 id="hero-title">Rennie<br />Maharaj<span>.</span></h1>
         <p class="hero-positioning">Thoughtful software.<br />Built for the real world.</p>
         <p class="lead">
-          I design and build web applications, backend systems, developer tools, and enterprise
-          integrations. Maintainable by design. Straightforward to operate.
+          Based in Trinidad and Tobago, I design and build web applications, Go backend systems,
+          developer tools, and enterprise integrations.
         </p>
         <div class="actions">
           <Button href="/#work">Explore my work</Button>

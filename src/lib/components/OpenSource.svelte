@@ -35,14 +35,15 @@
     <div class="contribution" data-reveal>
       <span class="contribution-icon"><GitPullRequest size={25} aria-hidden="true" /></span>
       <div>
-        <h3>A contribution, not a claim of ownership.</h3>
+        <h3>JVMS open-source collaboration</h3>
         <p>
-          JVMS is an upstream project maintained by ystyle and its contributors. My merged work
-          covers terminal UI, version caching, provider streaming, and platform architecture.
+          After contributing terminal tooling, JDK caching, and a platform refactor, I joined the
+          upstream Java version manager as an official collaborator with code review and maintenance
+          responsibilities.
         </p>
       </div>
       <a href="/projects/jvms/" class="text-link"
-        >See the contributions <ArrowUpRight size={18} aria-hidden="true" /></a
+        >Read the JVMS case study <ArrowUpRight size={18} aria-hidden="true" /></a
       >
     </div>
     <div class="project-filter" role="group" aria-label="Filter additional projects">

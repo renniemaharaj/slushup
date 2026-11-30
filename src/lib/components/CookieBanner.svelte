@@ -5,7 +5,7 @@
   import Button from './Button.svelte';
   import { cookieConsent, cookiePreferencesOpen, saveConsent } from '#lib/consent/preferences.ts';
 
-  let { ready, reducedMotion = false }: { ready: boolean; reducedMotion?: boolean } = $props();
+  let { reducedMotion = false }: { reducedMotion?: boolean } = $props();
   let analytics = $state(false);
   let marketing = $state(false);
   let returnFocus: HTMLElement | null = null;
@@ -18,10 +18,10 @@
   });
 </script>
 
-{#if ready && !$cookieConsent}
+{#if !$cookieConsent}
   <Banner variant="cookie" label="Cookie choices" {reducedMotion}>
     {#snippet leading()}<Cookie size={28} strokeWidth={1.5} aria-hidden="true" />{/snippet}
-    <h2>Your privacy, your choice</h2>
+    <p class="banner-title">Your privacy, your choice</p>
     <p>
       We save your choices on this device. Optional analytics and marketing stay off unless you
       allow them. <a href="/cookie-policy/">Cookie Policy</a>.
@@ -108,10 +108,14 @@
 </Dialog.Root>
 
 <style>
-  h2 {
+  .banner-title {
+    margin-top: 0;
+    color: inherit;
     font-size: 1rem;
+    font-weight: 500;
     line-height: 1.4;
     letter-spacing: -0.025em;
+    text-wrap: balance;
   }
   p {
     margin-top: 0.2rem;
@@ -184,7 +188,7 @@
     font-size: var(--text-small);
   }
   @media (max-width: 540px) {
-    h2 {
+    .banner-title {
       font-size: 0.9rem;
     }
     p {

@@ -49,9 +49,13 @@ export function isPromotionActive(promotion: Promotion, now: number): boolean {
 }
 
 export function activePromotions(items: Promotion[], now: number): Promotion[] {
-  return items
-    .filter((item) => isPromotionActive(item, now))
-    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.id.localeCompare(b.id));
+  return orderPromotions(items.filter((item) => isPromotionActive(item, now)));
+}
+
+export function orderPromotions(items: Promotion[]): Promotion[] {
+  return items.toSorted(
+    (a, b) => (b.priority ?? 0) - (a.priority ?? 0) || a.id.localeCompare(b.id)
+  );
 }
 
 export function promotionDismissalKey(id: string): string {

@@ -29,9 +29,9 @@
       category: project.group,
       description: project.summary,
       technology: project.technologies[0],
-      search: `${project.overview} ${project.technologies.join(' ')} ${project.ownership}`,
+      search: `${project.overview} ${project.technologies.join(' ')} ${project.repositoryRole ?? project.ownership}`,
       href: `/projects/${project.slug}/`,
-      destination: project.ownership === 'Contributor' ? 'Contribution' : 'Case study',
+      destination: project.repositoryRole ? 'Contribution case study' : 'Case study',
       icon: icons[index],
       logo: project.logo
     })),

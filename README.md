@@ -37,7 +37,7 @@ Playwright starts a fresh production preview at `127.0.0.1:4181`. It uses `/usr/
 - `public/projects/`: optimized original interface captures, portrait, and retained license notices.
 - `docs/RESEARCH.md`: source evidence, media provenance, license and ownership distinctions.
 
-Contact uses mailto and tel links. The phone is +1 (868) 579-9523; email is rvesprey@gmail.com. There is no Instagram link, contact-processing endpoint, tracker, or analytics script. The banner stack saves cookie preferences and promotion dismissals in local storage; cookie preferences can be reopened from the footer. Promotion starts are inclusive and ends exclusive, with explicit Trinidad and Tobago offsets.
+Contact uses mailto and tel links. The phone is +1 (868) 379-9523; email is rvesprey@gmail.com. There is no Instagram link, contact-processing endpoint, tracker, or analytics script. The banner stack saves cookie preferences and promotion dismissals in local storage; cookie preferences can be reopened from the footer. Promotion starts are inclusive and ends exclusive, with explicit Trinidad and Tobago offsets.
 
 The campaign map lazy-loads Leaflet and OpenStreetMap tiles when it approaches the viewport. It uses a dark tile treatment with a light for each listed business. Markers represent village centres, not precise business addresses. Counts, business descriptions, and website links remain available without JavaScript or map tiles. Keep the visible OpenStreetMap attribution, use tiles only for interactive viewing, and do not add bulk downloads or tile prefetching. Map data and the La Brea coordinate source are credited on `/credits/`.
 

@@ -1,38 +1,58 @@
 <script lang="ts">
   import Github from '#lib/components/GithubIcon.svelte';
-  import { ArrowLeft, ArrowUpRight, Check } from '@lucide/svelte';
+  import { ArrowUpRight, Check } from '@lucide/svelte';
   import SEO from '#lib/components/SEO.svelte';
   import ProjectShowcase from '#lib/components/ProjectShowcase.svelte';
   import ProjectVisual from '#lib/components/ProjectVisual.svelte';
   import ProjectExplorer from '#lib/components/ProjectExplorer.svelte';
+  import JvmsContributions from '#lib/components/JvmsContributions.svelte';
   import Button from '#lib/components/Button.svelte';
   import { profile } from '#lib/content/profile.ts';
-  import type { Project } from '#lib/content/projects.ts';
+  import { projects, type Project } from '#lib/content/projects.ts';
+  import { author } from '#lib/content/seo.ts';
 
   let { data }: { data: { project: Project } } = $props();
   const project = $derived(data.project);
   const source = $derived(`https://github.com/${project.repo}`);
+  const related = $derived(projects.find((entry) => entry.slug === project.related));
+  const projectSchema = $derived({
+    '@type': 'SoftwareSourceCode',
+    '@id': source,
+    name: project.seo.title,
+    description: project.overview,
+    url: source,
+    codeRepository: source,
+    ...(project.upstreamMaintainer
+      ? {
+          contributor: author,
+          maintainer: [
+            {
+              '@type': 'Person',
+              name: project.upstreamMaintainer,
+              url: `https://github.com/${project.upstreamMaintainer}`
+            },
+            author
+          ]
+        }
+      : { creator: author })
+  });
 </script>
 
 <SEO
-  title={`${project.name} | Engineering work by Rennie Maharaj`}
-  description={project.overview}
-  path={`/projects/${project.slug}/`}
-  structuredData={{
-    '@context': 'https://schema.org',
-    '@type': 'CreativeWork',
-    name: project.name,
-    description: project.overview,
-    url: `${profile.origin}/projects/${project.slug}/`,
-    codeRepository: source,
-    contributor: { '@type': 'Person', name: profile.name, url: profile.origin }
-  }}
+  title={`${project.seo.title} | ${profile.name}`}
+  name={project.name}
+  description={project.seo.description}
+  shareImage={{ src: `/social/${project.slug}.jpg`, alt: project.seo.imageAlt }}
+  project={projectSchema}
 />
 <main id="main" class="case-study" tabindex="-1">
   <div class="container">
-    <a class="back-link" href="/#work"
-      ><ArrowLeft size={17} aria-hidden="true" /> Back to selected work</a
-    >
+    <nav class="case-navigation" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li aria-current="page">{project.name}</li>
+      </ol>
+    </nav>
     <div class="case-heading">
       <div>
         <p class="eyebrow">{project.category}</p>
@@ -40,9 +60,11 @@
         <p class="case-summary">{project.summary}</p>
       </div>
       <div class="case-meta">
-        <span>{project.ownership}</span><span>{project.status}</span><span
-          >{project.license} license</span
-        >
+        <span>{project.repositoryRole ?? project.ownership}</span>
+        {#if !project.repositoryRole}
+          <span>{project.status}</span>
+        {/if}
+        <span>{project.license} license</span>
       </div>
     </div>
     {#if project.media.length}
@@ -69,6 +91,9 @@
           <h2 id="overview">The overview</h2>
           <p>{project.overview}</p>
         </section>
+        {#if project.slug === 'jvms'}
+          <JvmsContributions />
+        {/if}
         <section aria-labelledby="problem">
           <h2 id="problem">The problem</h2>
           <p>{project.problem}</p>
@@ -102,6 +127,21 @@
               >{/each}
           </div>
         </section>
+        {#if related}
+          <section aria-labelledby="related">
+            <h2 id="related">Related engineering work</h2>
+            <div class="documentation">
+              <a href={`/projects/${related.slug}/`}>
+                {related.seo.title}
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+              <a href="/#expertise">
+                Engineering capabilities
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </a>
+            </div>
+          </section>
+        {/if}
       </div>
     </div>
     <ProjectExplorer currentSlug={project.slug} />
@@ -114,12 +154,26 @@
     background: var(--paper);
   }
 
-  .back-link {
-    display: inline-flex;
+  .case-navigation ol {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.7rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
     color: var(--muted);
     font-size: var(--text-small);
+  }
+
+  .case-navigation li + li::before {
+    content: '/';
+    margin-inline-end: 0.7rem;
+  }
+
+  .case-navigation a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .case-heading {
@@ -147,6 +201,7 @@
     gap: 0.65rem;
     padding-bottom: 0.6rem;
     flex-shrink: 0;
+    max-width: 18rem;
     color: var(--muted);
     font-size: var(--text-small);
   }

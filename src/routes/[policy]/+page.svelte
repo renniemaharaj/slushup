@@ -19,7 +19,7 @@
 <SEO
   title={`${policy.title} | Rennie Maharaj · TheWriterCo`}
   description={policy.summary}
-  path={`/${policy.slug}/`}
+  name={policy.title}
 />
 <main id="main" class="policy-page container" tabindex="-1">
   <a class="back-link" href="/"><ArrowLeft size={17} aria-hidden="true" /> Back to the portfolio</a>

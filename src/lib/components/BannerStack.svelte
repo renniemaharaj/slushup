@@ -1,35 +1,46 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { onMount } from 'svelte';
+  import { onMount, tick as afterUpdate } from 'svelte';
   import PromotionBanner from './PromotionBanner.svelte';
   import CookieBanner from './CookieBanner.svelte';
   import PromotionArtworkModal from './PromotionArtworkModal.svelte';
   import {
     activePromotions,
+    isPromotionActive,
+    orderPromotions,
     promotions,
     promotionDismissalKey,
     promotionVersion,
     type Promotion
   } from '#lib/content/promotions.ts';
   import { consentStorageKey, initializeConsent } from '#lib/consent/preferences.ts';
+  import { initialBannerScript } from '#lib/consent/initial-banners.ts';
   import { startOptionalIntegrations } from '#lib/consent/optional-integrations.ts';
 
   let ready = $state(false);
   let now = $state(0);
   let dismissed = $state<Record<string, string>>({});
   const volatileDismissals: Record<string, string> = {};
-  let reducedMotion = $state(false);
+  let reducedMotion = $state(true);
   let selected = $state<Promotion | null>(null);
   let artworkOpen = $state(false);
   let returnFocus = $state<HTMLElement | null>(null);
 
-  const scheduled = $derived(activePromotions(promotions, now));
+  const planned = orderPromotions(
+    promotions.filter((promotion) => isPromotionActive(promotion, Date.parse(promotion.startsAt)))
+  );
   const visible = $derived(
-    scheduled.filter(
-      (promotion) =>
-        promotion.ctaHref !== page.url.pathname &&
-        dismissed[promotion.id] !== promotionVersion(promotion)
-    )
+    planned.filter((promotion) => {
+      if (promotion.ctaHref === page.url.pathname) {
+        return false;
+      }
+
+      return (
+        !ready ||
+        (isPromotionActive(promotion, now) &&
+          dismissed[promotion.id] !== promotionVersion(promotion))
+      );
+    })
   );
 
   function readDismissals() {
@@ -72,7 +83,6 @@
     const updateMotion = () => {
       reducedMotion = motion.matches;
     };
-    updateMotion();
     motion.addEventListener('change', updateMotion);
 
     let timer: number;
@@ -90,6 +100,7 @@
     }
     tick();
     ready = true;
+    void afterUpdate().then(updateMotion);
 
     function refresh() {
       tick();
@@ -122,17 +133,27 @@
 
 <div class="banner-region">
   <aside class="banner-stack" aria-label="Promotions and cookie choices" data-banner-scroll>
-    {#if ready}
-      {#each visible as promotion (`${promotion.id}:${promotionVersion(promotion)}`)}
+    {#each visible as promotion (`${promotion.id}:${promotionVersion(promotion)}`)}
+      <div
+        class="banner-slot"
+        hidden={!ready}
+        data-dismissal-key={promotionDismissalKey(promotion.id)}
+        data-version={promotionVersion(promotion)}
+        data-starts-at={Date.parse(promotion.startsAt)}
+        data-ends-at={Date.parse(promotion.endsAt)}
+      >
         <PromotionBanner
           {promotion}
           {reducedMotion}
           onopen={() => openArtwork(promotion)}
           ondismiss={() => dismiss(promotion)}
         />
-      {/each}
-    {/if}
-    <CookieBanner {ready} {reducedMotion} />
+      </div>
+    {/each}
+    <div class="banner-slot" hidden={!ready} data-consent-key={consentStorageKey}>
+      <CookieBanner {reducedMotion} />
+    </div>
+    {@html initialBannerScript}
   </aside>
 </div>
 {#if selected}
@@ -156,7 +177,11 @@
     scrollbar-color: var(--green) transparent;
   }
 
-  .banner-stack:has(:global(.banner)) {
+  .banner-slot:not([hidden]) {
+    display: contents;
+  }
+
+  .banner-stack:has(.banner-slot:not([hidden]) :global(.banner)) {
     padding-block: 0.75rem;
   }
   @media (max-width: 900px) {

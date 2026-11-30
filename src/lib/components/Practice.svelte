@@ -44,8 +44,8 @@
         Your next idea.<br /><span class="serif">A practical way forward.</span>
       </h2>
       <p class="lead">
-        A new application, an integration that needs care, or an existing system that should work
-        better. Let’s start with the problem.
+        I provide software consulting from Trinidad and Tobago, from designing new applications and
+        enterprise integrations to improving existing systems and deployments.
       </p>
       <Button href={`mailto:${profile.email}?subject=Let%E2%80%99s%20discuss%20a%20project`}
         >Discuss a project</Button
@@ -68,6 +68,12 @@
           <div class="service-body">
             <p>{service.description}</p>
             <p class="service-detail">{service.detail}</p>
+            {#if service.example}
+              <a class="text-link" href={service.example.href}>
+                {service.example.label}
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </a>
+            {/if}
             <a
               class="text-link"
               href={`mailto:${profile.email}?subject=${encodeURIComponent(service.title)}`}

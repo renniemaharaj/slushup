@@ -34,7 +34,7 @@
   <p class="validity">
     <CalendarDays size={14} aria-hidden="true" />{promotionValidity(promotion)}
   </p>
-  <h2>{promotion.title}</h2>
+  <p class="banner-title">{promotion.title}</p>
   <p class="description">{promotion.description}</p>
   {#snippet actions()}
     <Button
@@ -64,9 +64,10 @@
     line-height: 1.4;
     font-weight: 700;
   }
-  h2 {
+  .banner-title {
     margin-top: 0.15rem;
     font-size: 1rem;
+    font-weight: 500;
     line-height: 1.4;
     letter-spacing: -0.025em;
     text-wrap: pretty;
@@ -78,7 +79,7 @@
     line-height: 1.45;
   }
   @media (max-width: 540px) {
-    h2 {
+    .banner-title {
       font-size: 0.85rem;
     }
     .description {
