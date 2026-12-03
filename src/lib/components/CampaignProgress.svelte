@@ -18,6 +18,20 @@
   let status = $state<'waiting' | 'loading' | 'ready' | 'error'>('waiting');
   let tileError = $state(false);
   let retry = () => {};
+  let selectedBusiness = $state('');
+  let search = $state('');
+  let directoryPage = $state(0);
+  const pageSize = 10;
+  const matches = $derived(
+    campaignBusinesses.filter((business) =>
+      `${business.name} ${business.village} ${business.description}`
+        .toLocaleLowerCase('en-TT')
+        .includes(search.trim().toLocaleLowerCase('en-TT'))
+    )
+  );
+  const visibleBusinesses = $derived(
+    standalone ? matches.slice(directoryPage * pageSize, (directoryPage + 1) * pageSize) : matches
+  );
 
   const percentage = (campaignSpotsTaken / campaignGoal) * 100;
 
@@ -39,7 +53,11 @@
           return;
         }
 
-        controller = createCampaignMap(mapContainer, () => (tileError = true));
+        controller = createCampaignMap(
+          mapContainer,
+          () => (tileError = true),
+          (id) => (selectedBusiness = id)
+        );
         status = 'ready';
       } catch {
         if (!disposed) {
@@ -78,95 +96,137 @@
   });
 </script>
 
-<section class="campaign-progress" aria-labelledby="progress-title">
+<section class="campaign-progress" class:standalone aria-labelledby="progress-title">
   <div class="progress-heading">
     <div>
       <p class="eyebrow">Watch the lights come on</p>
       <svelte:element this={heading} id="progress-title">One business at a time.</svelte:element>
-      <p>Each light is a business with a website. This is where we’ve started.</p>
+      <p>Each light marks a local business with a website.</p>
     </div>
     <div class="progress-count">
-      <p>
-        <strong>{campaignSpotsTaken}</strong> of {campaignGoal.toLocaleString('en-TT')} spots taken
-      </p>
-      <label for="campaign-progress">
-        {campaignSpotsRemaining.toLocaleString('en-TT')} remaining · {percentage.toFixed(1)}%
-        complete
-      </label>
+      {#if standalone}
+        <label for="campaign-progress">
+          <strong>{campaignSpotsTaken.toLocaleString('en-TT')}</strong>
+          {campaignSpotsTaken === 1 ? 'business' : 'businesses'} online
+        </label>
+        <p class="progress-goal">Programme goal: {campaignGoal.toLocaleString('en-TT')} websites</p>
+      {:else}
+        <p>
+          <strong>{campaignSpotsTaken}</strong> of {campaignGoal.toLocaleString('en-TT')} websites online
+        </p>
+        <label for="campaign-progress">
+          {campaignSpotsRemaining.toLocaleString('en-TT')} to reach our goal · {percentage.toFixed(
+            1
+          )}% complete
+        </label>
+      {/if}
       <progress id="campaign-progress" value={campaignSpotsTaken} max={campaignGoal}>
         {campaignSpotsTaken} of {campaignGoal} spots taken
       </progress>
     </div>
   </div>
 
-  <div class="map-frame">
-    <div
-      bind:this={mapContainer}
-      class="progress-map"
-      role="region"
-      aria-label="Interactive map of businesses in Trinidad and Tobago"
-      aria-describedby="map-instructions"
-      data-map-status={status}
-    ></div>
-    {#if status !== 'ready'}
-      <div class="map-placeholder">
-        <MapPin size={28} aria-hidden="true" />
-        {#if status === 'error'}
-          <p>The map couldn’t load. The businesses are listed below.</p>
-          <button onclick={() => retry()}>Try the map again</button>
-        {:else}
-          <p>The lights start in La Brea Village.</p>
-          <noscript><p>Enable JavaScript to explore the interactive map.</p></noscript>
+  <div class="directory-layout">
+    <div class="map-panel">
+      <div class="map-frame">
+        <div
+          bind:this={mapContainer}
+          class="progress-map"
+          role="region"
+          aria-label="Interactive map of businesses in Trinidad and Tobago"
+          aria-describedby="map-instructions"
+          data-map-status={status}
+        ></div>
+        {#if status !== 'ready'}
+          <div class="map-placeholder">
+            <MapPin size={28} aria-hidden="true" />
+            {#if status === 'error'}
+              <p>The map couldn’t load. You can still use the business directory.</p>
+              <button onclick={() => retry()}>Try the map again</button>
+            {:else}
+              <p>Explore the businesses already online.</p>
+              <noscript><p>Enable JavaScript to explore the interactive map.</p></noscript>
+            {/if}
+          </div>
+        {/if}
+        <div class="map-key"><span aria-hidden="true"></span> A business online</div>
+        {#if controller}
+          <button class="reset-map" onclick={() => controller?.reset()}>
+            <RotateCcw size={14} aria-hidden="true" /> Show T&amp;T
+          </button>
         {/if}
       </div>
-    {/if}
-    <div class="map-key"><span aria-hidden="true"></span> A business online</div>
-    {#if controller}
-      <button class="reset-map" onclick={() => controller?.reset()}>
-        <RotateCcw size={14} aria-hidden="true" /> Show T&amp;T
-      </button>
-    {/if}
-  </div>
 
-  <div class="map-notes">
-    <p id="map-instructions">
-      Drag to explore. Use + and − to zoom. Locations show village centres.
-    </p>
-    <a href="https://www.openstreetmap.org/#map=9/10.73/-61.21">View on OpenStreetMap</a>
+      <div class="map-notes">
+        <p id="map-instructions">
+          Drag to explore. Use + and − to zoom. Locations show village centres.
+        </p>
+        <a href="https://www.openstreetmap.org/#map=9/10.73/-61.21">View on OpenStreetMap</a>
+      </div>
+      {#if tileError}
+        <p class="map-error" role="status">
+          Some map tiles couldn’t load. You can still use the business directory.
+          <button onclick={() => retry()}>Retry map tiles</button>
+        </p>
+      {/if}
+    </div>
+    <div class="directory">
+      {#if standalone}
+        <h3>Business directory</h3>
+        {#if campaignBusinesses.length > pageSize}
+          <label for="business-search">Search by business or community</label>
+          <input
+            id="business-search"
+            type="search"
+            bind:value={search}
+            oninput={() => (directoryPage = 0)}
+          />
+          <p class="directory-count" role="status">{matches.length} matching businesses</p>
+        {/if}
+      {/if}
+      <ul class="businesses" aria-label="Businesses online">
+        {#each visibleBusinesses as business (business.id)}
+          <li class:selected={standalone && selectedBusiness === business.id}>
+            <div class="business-location">
+              <span class="business-light" aria-hidden="true"></span>
+              <div>
+                <svelte:element this={businessHeading} class="business-name"
+                  >{business.name}</svelte:element
+                >
+                <p>{business.village}</p>
+              </div>
+            </div>
+            <p class="business-description">{business.description}</p>
+            <div class="business-actions">
+              {#if controller}
+                <button
+                  aria-pressed={standalone ? selectedBusiness === business.id : undefined}
+                  onclick={() => controller?.focusBusiness(business.id)}
+                >
+                  Show on map <MapPin size={15} aria-hidden="true" />
+                </button>
+              {/if}
+              <a href={business.website}>
+                Visit website <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+          </li>
+        {/each}
+      </ul>
+      {#if standalone && matches.length > pageSize}
+        <nav class="directory-pages" aria-label="Business directory pages">
+          <button disabled={directoryPage === 0} onclick={() => directoryPage--}>Previous</button>
+          <span role="status"
+            >Page {directoryPage + 1} of {Math.ceil(matches.length / pageSize)}</span
+          >
+          <button
+            disabled={(directoryPage + 1) * pageSize >= matches.length}
+            onclick={() => directoryPage++}>Next</button
+          >
+        </nav>
+      {/if}
+    </div>
   </div>
-  {#if tileError}
-    <p class="map-error" role="status">
-      Some map tiles couldn’t load. You can still browse the businesses below.
-      <button onclick={() => retry()}>Retry map tiles</button>
-    </p>
-  {/if}
-
-  <ul class="businesses" aria-label="Businesses online">
-    {#each campaignBusinesses as business}
-      <li>
-        <div class="business-location">
-          <span class="business-light" aria-hidden="true"></span>
-          <div>
-            <svelte:element this={businessHeading} class="business-name"
-              >{business.name}</svelte:element
-            >
-            <p>{business.village}</p>
-          </div>
-        </div>
-        <p class="business-description">{business.description}</p>
-        <div class="business-actions">
-          {#if controller}
-            <button onclick={() => controller?.focusBusiness(business.id)}>
-              Show on map <MapPin size={15} aria-hidden="true" />
-            </button>
-          {/if}
-          <a href={business.website}>
-            Visit website <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        </div>
-      </li>
-    {/each}
-  </ul>
 </section>
 
 <style>
@@ -491,14 +551,175 @@
     color: #f3f1e9;
   }
 
+  .standalone {
+    margin-bottom: 0;
+  }
+
+  .standalone .eyebrow {
+    margin-bottom: var(--campaign-space-2);
+  }
+
+  .standalone #progress-title {
+    margin-bottom: var(--campaign-space-1);
+    font-size: var(--campaign-heading);
+    letter-spacing: -0.018em;
+    line-height: 1.14;
+  }
+
+  .standalone .progress-heading {
+    gap: var(--campaign-space-3) var(--campaign-space-4);
+    margin-bottom: var(--campaign-space-3);
+  }
+
+  .standalone .progress-count {
+    flex-basis: 17rem;
+    align-self: end;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .standalone .progress-count label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--campaign-space-1);
+    margin-top: 0;
+    color: inherit;
+    font-size: var(--campaign-body);
+    font-weight: var(--campaign-label-weight);
+  }
+
+  .standalone .progress-count strong {
+    color: var(--campaign-red);
+    font: 500 2rem/1 var(--campaign-display);
+  }
+
+  .standalone .progress-count .progress-goal {
+    margin-top: var(--campaign-space-1);
+    font-size: var(--campaign-meta);
+  }
+
+  .standalone progress {
+    height: 0.25rem;
+    margin-top: var(--campaign-space-2);
+    background: var(--campaign-rule);
+    accent-color: var(--campaign-red);
+  }
+
+  .standalone progress::-webkit-progress-bar {
+    background: var(--campaign-rule);
+  }
+
+  .standalone progress::-webkit-progress-value {
+    min-width: 2px;
+    background: var(--campaign-red);
+  }
+
+  .standalone progress::-moz-progress-bar {
+    background: var(--campaign-red);
+  }
+
+  .standalone .directory-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+    gap: 1.1rem;
+    align-items: start;
+  }
+
+  .standalone .directory {
+    padding: 1rem;
+    border-top: 2px solid var(--campaign-olive);
+    background: var(--campaign-panel);
+  }
+
+  .standalone .directory h3 {
+    font-size: 1rem;
+  }
+
+  .standalone .businesses {
+    margin-top: 0.75rem;
+  }
+
+  .standalone .businesses li {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.8rem;
+    border: 0;
+    border-top: 1px solid var(--campaign-rule);
+  }
+
+  .businesses li.selected {
+    background: #e1e5c7;
+  }
+
+  .standalone .business-light {
+    background: #d39137;
+    box-shadow: 0 0 0 3px #e9d5a6;
+  }
+
+  .standalone .business-actions {
+    gap: 0.25rem 0.85rem;
+    margin-left: 0;
+  }
+
+  .directory label,
+  .directory-count,
+  .directory-pages {
+    font-size: 0.8rem;
+  }
+
+  .directory input {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 0.25rem;
+    padding-inline: 0.5rem;
+    border: 1px solid #82776d;
+    border-radius: 0.35rem;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .directory-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .directory-pages button {
+    min-height: 44px;
+    border: 0;
+    color: var(--forest);
+    background: transparent;
+    text-decoration: underline;
+  }
+
+  .directory-pages button:disabled {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  @media (max-width: 800px) {
+    .standalone .directory-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media (max-width: 700px) {
     .progress-heading {
       flex-direction: column;
       align-items: stretch;
     }
 
-    .progress-count {
+    .progress-count,
+    .standalone .progress-count {
       flex-basis: auto;
+    }
+
+    .standalone .progress-count {
+      max-width: 17rem;
+      align-self: start;
     }
 
     .business-actions {

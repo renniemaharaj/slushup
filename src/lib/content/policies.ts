@@ -56,7 +56,7 @@ export const policies: Policy[] = [
         title: 'Information you choose to share',
         paragraphs: [
           'If you contact me, I may receive your name, contact details, message, and any project information you provide. I use this information to respond, discuss requirements, and manage any agreed work.',
-          'The website has no contact form backend, advertising trackers, or analytics integration. Email and phone links open your own communication application.'
+          'General enquiries use email and phone links. The Light Up Trinidad application form has a separate privacy notice explaining how application records are handled.'
         ]
       },
       {

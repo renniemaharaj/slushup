@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/api/light-up-trinidad/intake", "/api/light-up-trinidad/applications"],
+  "exclude": []
+}

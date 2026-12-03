@@ -29,3 +29,9 @@ build/
 playwright-report/
 test-results/
 artifacts/
+
+# Cloudflare local state, secrets and applicant exports
+.wrangler/
+.dev.vars*
+.env*
+*.csv

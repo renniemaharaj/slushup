@@ -25,7 +25,7 @@ test('promotion uses the banner lane, links to the offer, and remembers dismissa
   await promotion.getByRole('link', { name: 'Explore the offer' }).click();
   await expect(page).toHaveURL(/\/light-up-trinidad\/$/);
   await expect(
-    page.getByRole('heading', { name: 'Light Up Trinidad 2028.', level: 1 })
+    page.getByRole('heading', { name: 'Light Up Trinidad 2028', level: 1 })
   ).toBeInViewport();
   await page.goto('/');
   const before = await page

@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "thewriterco",
+  "pages_build_output_dir": "./deploy/pages",
+  "compatibility_date": "2026-12-03",
+  "vars": {
+    "APPLICATION_ORIGIN": "http://127.0.0.1:8788",
+    "API_ORIGIN": "http://127.0.0.1:8788"
+  },
+  "d1_databases": [
+    {
+      "binding": "APPLICATIONS",
+      "database_name": "light-up-trinidad-2028",
+      "database_id": "c97f136f-0915-4f8c-aaee-0e79b72ed05d"
+    }
+  ],
+  "env": {
+    "preview": {
+      "vars": {
+        "APPLICATION_ORIGIN": "https://thewriterco.com",
+        "API_ORIGIN": "https://light-up-trinidad-intake.thewriterco.pages.dev",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGeUg8Op6lccpgJV"
+      },
+      "d1_databases": [
+        {
+          "binding": "APPLICATIONS",
+          "database_name": "light-up-trinidad-2028",
+          "database_id": "c97f136f-0915-4f8c-aaee-0e79b72ed05d"
+        }
+      ]
+    },
+    "production": {
+      "vars": {},
+      "d1_databases": []
+    }
+  }
+}

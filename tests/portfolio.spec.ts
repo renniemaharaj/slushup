@@ -226,7 +226,7 @@ test('critical content, services, and project pages work without JavaScript', as
   }
 });
 
-test('promotion is reachable and offers an email application without JavaScript', async ({
+test('programme and application instructions are reachable without JavaScript', async ({
   browser
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -236,27 +236,22 @@ test('promotion is reachable and offers an email application without JavaScript'
     const response = await page.goto('/light-up-trinidad');
     expect(response?.ok()).toBe(true);
     await expect(page).toHaveURL(/\/light-up-trinidad\/$/);
-    const promotion = page.getByRole('region', { name: 'Light Up Trinidad 2028.' });
-    await expect(promotion).toBeVisible();
-    await expect(promotion.getByRole('list', { name: 'Businesses online' })).toContainText(
-      'Slush Up'
-    );
-    await expect(promotion.getByRole('link', { name: 'Visit website' })).toHaveAttribute(
+    await expect(
+      page.getByRole('heading', { name: 'Light Up Trinidad 2028', exact: true })
+    ).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Businesses online' })).toContainText('Slush Up');
+    await expect(page.getByRole('link', { name: 'Visit website' })).toHaveAttribute(
       'href',
       'https://slushuptt.com/'
     );
 
-    const applicationHref = await promotion
-      .getByRole('link', { name: 'Apply for a spot' })
-      .getAttribute('href');
-    expect(applicationHref).not.toBeNull();
-
-    const application = new URL(applicationHref!);
-    expect(application.protocol).toBe('mailto:');
-    expect(application.pathname).toBe('rvesprey@gmail.com');
-    expect(application.searchParams.get('subject')).toBe('Light Up Trinidad 2028 application');
-    expect(application.searchParams.get('body')).toContain('Business name:\n');
-    expect(application.searchParams.get('body')).toContain('Team size:\n');
+    await page.goto('/light-up-trinidad/#application');
+    await page.locator('#application').getByRole('link', { name: 'Apply now' }).click();
+    await expect(page).toHaveURL(/\/light-up-trinidad\/apply\/$/);
+    await expect(
+      page.getByRole('heading', { name: 'Apply for Light Up Trinidad 2028' })
+    ).toBeVisible();
+    await expect(page.getByText('Enable JavaScript to check intake availability')).toBeVisible();
   } finally {
     await context.close();
   }
@@ -323,6 +318,7 @@ test('social metadata, sitemap, media credits, and missing pages are correct', a
     '/',
     '/credits/',
     '/light-up-trinidad/',
+    '/light-up-trinidad/apply/',
     ...projects.map(({ slug }) => `/projects/${slug}/`),
     ...policies.map(({ slug }) => `/${slug}/`)
   ];

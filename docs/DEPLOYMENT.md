@@ -1,5 +1,7 @@
 # Deployment and rollback
 
+The existing portfolio is served from Cloudflare Workers Static Assets. See [Light Up Trinidad intake](APPLICATIONS.md) for the live Wrangler deployment, Pages Functions, D1 and intake administration.
+
 Build this feature branch independently of the client site:
 
 ```sh
@@ -30,4 +32,4 @@ Use long-lived immutable caching for `/_app/immutable/`, revalidation for HTML, 
 
 ## Rollback
 
-Keep the previous static deployment or release archive, then redeploy it if necessary. The original client implementation is retained on `main` at `c24ed65`. Roll back the personal site by selecting the previous saved personal-site version, not by changing the client branch. No database migrations or mutable application state are involved.
+Keep the previous static deployment or release archive, then redeploy it if necessary. The original client implementation is retained on `main` at `c24ed65`. Roll back the personal site by selecting the previous saved personal-site version, not by changing the client branch. The static portfolio deployment is independent of the intake database. Follow the intake runbook for migrations and intake changes.

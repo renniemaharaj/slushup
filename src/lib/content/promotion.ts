@@ -1,24 +1,6 @@
-import { profile } from './profile.ts';
-
 export const campaignPath = '/light-up-trinidad/';
 
-const applicationSubject = 'Light Up Trinidad 2028 application';
-const applicationBody = [
-  'Hi Rennie, I would like to apply for Light Up Trinidad 2028.',
-  '',
-  'My name:',
-  'Business name:',
-  'Location in Trinidad and Tobago:',
-  'What the business does:',
-  'Team size:',
-  'Current website or social page (if any):',
-  'What I need help with:',
-  '',
-  'Thank you.'
-].join('\n');
-
 export const promotion = {
-  applicationHref: `mailto:${profile.email}?subject=${encodeURIComponent(applicationSubject)}&body=${encodeURIComponent(applicationBody)}`,
   benefits: [
     {
       title: 'A technology consultation',
@@ -43,3 +25,23 @@ export const promotion = {
     'A need for your first professional web presence.'
   ]
 } as const;
+
+export const applicationPath = `${campaignPath}apply/`;
+
+export const programmeDocuments = [
+  {
+    title: 'Participation Agreement',
+    description:
+      'Establishes programme terms, ownership arrangements, academic participation preferences and respective responsibilities.'
+  },
+  {
+    title: 'Statement of Work',
+    description:
+      'Defines the agreed development scope, deliverables, revision allowance and acceptance criteria.'
+  },
+  {
+    title: 'Completion and Handover Certificate',
+    description:
+      'Confirms formal acceptance, delivery and conclusion of free development obligations.'
+  }
+] as const;

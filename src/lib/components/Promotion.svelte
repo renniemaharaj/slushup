@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ArrowUpRight, Check } from '@lucide/svelte';
-  import { promotion } from '#lib/content/promotion.ts';
+  import { applicationPath, promotion } from '#lib/content/promotion.ts';
   import CampaignProgress from './CampaignProgress.svelte';
   import RemainingSpots from './RemainingSpots.svelte';
 
@@ -34,16 +34,18 @@
         </p>
       </div>
       <div class="campaign-offer">
-        <p class="places"><strong><RemainingSpots /></strong> spots remaining.</p>
+        <p class="places"><strong><RemainingSpots /></strong> websites left to reach our goal.</p>
         <p>
           We’re helping new and emerging businesses across Trinidad and Tobago get online with
           practical advice and a professional website.
         </p>
-        <p class="cost"><strong>$0 development cost</strong> for qualifying businesses.</p>
-        <a class="apply-link" href={promotion.applicationHref}>
+        <p class="cost">
+          Up to 1,000 qualifying businesses receive free website development through 2028.
+        </p>
+        <a class="apply-link" href={applicationPath}>
           Apply for a spot <ArrowUpRight size={20} aria-hidden="true" />
         </a>
-        <p class="application-note">Apply by email. Tell us a little about your business.</p>
+        <p class="application-note">Check intake availability and apply online.</p>
       </div>
     </div>
 

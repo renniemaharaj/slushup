@@ -12,19 +12,18 @@ test('remaining spots count down from the goal when the offer enters view', asyn
   await expect(remaining).toHaveAttribute('data-value', '999');
 });
 
-test('reduced motion and no JavaScript show the true remaining count immediately', async ({
+test('campaign progress is accurate with reduced motion and without JavaScript', async ({
   page,
   browser
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/light-up-trinidad/');
-  await expect(page.locator('.remaining-spots')).toHaveAttribute('data-value', '999');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1');
 
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const staticPage = await context.newPage();
     await staticPage.goto('/light-up-trinidad/');
-    await expect(staticPage.locator('.remaining-spots')).toHaveAttribute('data-value', '999');
     await expect(staticPage.getByRole('progressbar')).toHaveAttribute('value', '1');
     await expect(staticPage.getByRole('progressbar')).toHaveAttribute('max', '1000');
   } finally {

@@ -15,6 +15,7 @@
     "src/lib",
     "src/routes",
     "src/app.d.ts",
+    "functions",
     "vite.config.ts",
     "tests",
     "*config.ts"

@@ -13,6 +13,7 @@
     promotionVersion,
     type Promotion
   } from '#lib/content/promotions.ts';
+  import { applicationPath, campaignPath } from '#lib/content/promotion.ts';
   import { consentStorageKey, initializeConsent } from '#lib/consent/preferences.ts';
   import { initialBannerScript } from '#lib/consent/initial-banners.ts';
   import { startOptionalIntegrations } from '#lib/consent/optional-integrations.ts';
@@ -31,7 +32,10 @@
   );
   const visible = $derived(
     planned.filter((promotion) => {
-      if (promotion.ctaHref === page.url.pathname) {
+      if (
+        promotion.ctaHref === page.url.pathname ||
+        (promotion.ctaHref === campaignPath && page.url.pathname === applicationPath)
+      ) {
         return false;
       }
 

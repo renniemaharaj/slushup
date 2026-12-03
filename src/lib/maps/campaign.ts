@@ -14,7 +14,11 @@ const countryBounds: L.LatLngBoundsExpression = [
   [11.39, -60.45]
 ];
 
-export function createCampaignMap(container: HTMLElement, onTileError: () => void): CampaignMap {
+export function createCampaignMap(
+  container: HTMLElement,
+  onTileError: () => void,
+  onBusinessSelect: (id: string) => void
+): CampaignMap {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map = L.map(container, {
     scrollWheelZoom: false,
@@ -70,6 +74,8 @@ export function createCampaignMap(container: HTMLElement, onTileError: () => voi
     popup.append(title, location, link);
 
     marker.bindPopup(popup, { minWidth: 180 });
+    marker.on('popupopen', () => onBusinessSelect(business.id));
+    marker.on('popupclose', () => onBusinessSelect(''));
     marker.addTo(map);
     markers.set(business.id, marker);
   }
@@ -93,6 +99,7 @@ export function createCampaignMap(container: HTMLElement, onTileError: () => voi
 
       map.setView(marker.getLatLng(), 12, { animate: false });
       marker.openPopup();
+      marker.getElement()?.focus();
     },
     reloadTiles() {
       tiles.redraw();

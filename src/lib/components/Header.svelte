@@ -5,12 +5,16 @@
   import Button from './Button.svelte';
   import { profile, navigation } from '#lib/content/profile.ts';
 
-  let { solid = true }: { solid?: boolean } = $props();
+  let {
+    solid = true,
+    campaign = false,
+    application = false
+  }: { solid?: boolean; campaign?: boolean; application?: boolean } = $props();
   let open = $state(false);
 </script>
 
 <a href="#main" class="skip-link">Skip to content</a>
-<div class="header-anchor">
+<div class="header-anchor" class:compact={campaign || application} class:application>
   <header class:solid class="dark">
     <div class="header-inner">
       <Brand />
@@ -242,6 +246,19 @@
     .header-actions {
       gap: 0.5rem;
     }
+  }
+
+  .header-anchor.compact header {
+    inset-block-start: var(--campaign-nav-top);
+    box-shadow: none;
+  }
+
+  .header-anchor.compact .header-inner {
+    height: var(--campaign-nav-height);
+  }
+
+  .header-anchor.application {
+    position: relative;
   }
 
   @media (max-width: 390px) {

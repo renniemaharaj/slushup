@@ -1,0 +1,12 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "little-field-5b42",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "../build",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
