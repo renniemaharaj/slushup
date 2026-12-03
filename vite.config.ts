@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Adapter } from '@sveltejs/kit';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { defaultApplicationApiOrigin } from './src/lib/application/fields.ts';
 import { profile } from './src/lib/content/profile.ts';
 
 const staticSite = adapter({ pages: 'build', assets: 'build', strict: true, precompress: false });
@@ -15,10 +17,23 @@ const siteWithSitemap: Adapter = {
     const urls = [];
 
     for (const [path, { file }] of paths) {
-      const html = await readFile(
-        builder.getBuildDirectory(`output/prerendered/pages/${file}`),
-        'utf8'
-      );
+      const pageFile = builder.getBuildDirectory(`output/prerendered/pages/${file}`);
+      const html = await readFile(pageFile, 'utf8');
+      const bannerScript = /<script data-initial-banners>([\s\S]*?)<\/script>/.exec(html)?.[1];
+      if (bannerScript) {
+        // SvelteKit hashes its own bootstrap script. Include the first-paint banner script too.
+        const hash = createHash('sha256').update(bannerScript).digest('base64');
+        const withBanner = html.replace(
+          /(<meta http-equiv="content-security-policy" content="[^"]*?script-src )/i,
+          `$1'sha256-${hash}' `
+        );
+        if (withBanner === html) {
+          throw new Error('Prerendered CSP is missing its script-src directive.');
+        }
+
+        await writeFile(pageFile, withBanner);
+      }
+
       if (/<meta\s+name="robots"\s+content="[^"]*\bnoindex\b/i.test(html)) {
         continue;
       }
@@ -40,14 +55,40 @@ const siteWithSitemap: Adapter = {
   }
 };
 
-export default defineConfig({
-  plugins: [
-    sveltekit({
-      adapter: siteWithSitemap,
-      files: { assets: 'public' },
-      paths: { origin: profile.origin }
-    })
-  ],
-  build: { assetsInlineLimit: 0 },
-  server: { host: '127.0.0.1' }
+export default defineConfig(({ mode }) => {
+  const api = loadEnv(mode, process.cwd()).VITE_APPLICATION_API_ORIGIN;
+  const apiUrl = new URL(api || defaultApplicationApiOrigin);
+  if (apiUrl.protocol !== 'https:' && apiUrl.protocol !== 'http:') {
+    throw new Error('The application API needs an HTTP or HTTPS origin.');
+  }
+
+  type KitConfig = NonNullable<Parameters<typeof sveltekit>[0]>;
+  type ConnectSources = NonNullable<NonNullable<KitConfig['csp']>['directives']>['connect-src'];
+  const apiOrigin = apiUrl.origin as NonNullable<ConnectSources>[number];
+  const turnstile = 'https://challenges.cloudflare.com';
+
+  return {
+    plugins: [
+      sveltekit({
+        adapter: siteWithSitemap,
+        files: { assets: 'public' },
+        paths: { origin: profile.origin },
+        csp: {
+          directives: {
+            'default-src': ['self'],
+            'script-src': ['self', turnstile],
+            'style-src': ['self', 'unsafe-inline'],
+            'frame-src': [turnstile],
+            'connect-src': ['self', apiOrigin, turnstile],
+            'img-src': ['self', 'data:', 'https://tile.openstreetmap.org'],
+            'object-src': ['none'],
+            'base-uri': ['self'],
+            'form-action': ['self']
+          }
+        }
+      })
+    ],
+    build: { assetsInlineLimit: 0 },
+    server: { host: '127.0.0.1' }
+  };
 });

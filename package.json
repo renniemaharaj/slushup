@@ -18,7 +18,8 @@
     "stage": "node scripts/package-stage.mjs",
     "release": "npm run quality && npm run stage",
     "sync:github": "node scripts/sync-github.ts",
-    "applications": "node scripts/application-admin.mjs"
+    "applications": "node scripts/application-admin.mjs",
+    "referrals": "node scripts/referral-admin.mjs"
   },
   "dependencies": {
     "@lucide/svelte": "^1.73.0",
@@ -54,5 +55,14 @@
   },
   "engines": {
     "node": ">=22.18.0"
+  },
+  "overrides": {
+    "ws": "8.23.0",
+    "bits-ui": {
+      "cookie": "0.7.2"
+    },
+    "svelte-toolbelt": {
+      "cookie": "0.7.2"
+    }
   }
 }

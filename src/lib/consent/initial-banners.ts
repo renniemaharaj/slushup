@@ -28,4 +28,4 @@ function showInitialBanners(readConsent: typeof parseConsent) {
 }
 
 // Run before the browser lays out the page. Both functions are self-contained after compilation.
-export const initialBannerScript = `<script>(${showInitialBanners})(${parseConsent})</script>`;
+export const initialBannerScript = `<script data-initial-banners>(${showInitialBanners})(${parseConsent})</script>`;

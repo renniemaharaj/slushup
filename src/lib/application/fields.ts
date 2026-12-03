@@ -1,5 +1,6 @@
-export const acknowledgementVersion = '2026-12-03';
+export const acknowledgementVersion = '2026-12-03-referrals';
 export const applicationAction = 'light_up_trinidad_application';
+export const defaultApplicationApiOrigin = 'https://light-up-trinidad-intake.thewriterco.pages.dev';
 export const applicationApi = '/api/light-up-trinidad';
 
 type ApplicationField = {
@@ -27,10 +28,11 @@ export const applicationFields = [
     label: 'What should your website help you do?',
     max: 2000,
     multiline: true
-  },
-  { key: 'referral', label: 'How did you hear about us?', max: 200, optional: true }
+  }
 ] as const satisfies readonly ApplicationField[];
 
 export const formFields: readonly ApplicationField[] = applicationFields;
 export type ApplicationFieldKey = (typeof applicationFields)[number]['key'];
-export type FormErrors = Partial<Record<ApplicationFieldKey | 'acknowledgement', string>>;
+export type FormErrors = Partial<
+  Record<ApplicationFieldKey | 'acknowledgement' | 'referralSourceId' | 'referralOther', string>
+>;

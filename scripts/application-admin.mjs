@@ -1,7 +1,5 @@
-import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { integer, selectDatabase, sqlText } from './application-d1.mjs';
 
 const statuses = [
   'Submitted',
@@ -31,11 +29,22 @@ const columns = [
   'social',
   'requirements',
   'referral',
+  'referral_source_id',
+  'referral_source_name',
+  'referral_other',
   'academic_interest',
   'acknowledgement_version'
 ];
 
-const usage = `Usage: npm run applications -- [--local] COMMAND
+const applicationColumns = columns
+  .map((key) =>
+    key === 'referral_source_name' ? 'sources.name AS referral_source_name' : `applications.${key}`
+  )
+  .join(', ');
+const applicationRows = `SELECT ${applicationColumns} FROM applications
+  LEFT JOIN referral_sources AS sources ON sources.id = applications.referral_source_id`;
+
+const usage = `Usage: npm run applications -- [--local|--production] COMMAND
   list [--status STATUS] [--limit N] [--offset N]
   view REFERENCE
   status REFERENCE STATUS
@@ -46,10 +55,6 @@ const usage = `Usage: npm run applications -- [--local] COMMAND
   intake limit N|none     Lifetime count of accepted submissions, including deleted records
   export PATH.csv [--status STATUS]
   delete REFERENCE --confirm`;
-
-function sqlText(value) {
-  return `CAST(X'${Buffer.from(value).toString('hex')}' AS TEXT)`;
-}
 
 function reference(value) {
   if (!/^LUT28-[0-9A-F]{32}$/.test(value ?? '')) {
@@ -65,15 +70,6 @@ function status(value) {
   }
 
   return sqlText(value);
-}
-
-function integer(value, min, max) {
-  const number = Number(value);
-  if (!/^\d+$/.test(value ?? '') || !Number.isSafeInteger(number) || number < min || number > max) {
-    throw new Error(`Enter a whole number from ${min} to ${max}.`);
-  }
-
-  return number;
 }
 
 function options(args, allowed) {
@@ -115,87 +111,11 @@ async function readInput(max, allowEmpty = false) {
   return sqlText(value);
 }
 
-function executeLocal(query) {
-  const directory = mkdtempSync(join(tmpdir(), 'light-up-admin-'));
-  const file = join(directory, 'query.sql');
-
-  try {
-    writeFileSync(file, query, { mode: 0o600 });
-    const result = spawnSync(
-      process.execPath,
-      [
-        'node_modules/wrangler/bin/wrangler.js',
-        'd1',
-        'execute',
-        'APPLICATIONS',
-        '--local',
-        '--json',
-        '--file',
-        file
-      ],
-      {
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024,
-        env: {
-          ...process.env,
-          WRANGLER_LOG_LEVEL: 'none',
-          WRANGLER_LOG_PATH: directory
-        }
-      }
-    );
-
-    if (result.error || result.status !== 0) {
-      throw new Error(
-        'Wrangler could not run the query. Check authentication and database migrations.'
-      );
-    }
-
-    const statements = JSON.parse(result.stdout);
-    if (statements.some((statement) => !statement.success)) {
-      throw new Error('The database rejected the operation.');
-    }
-
-    return statements.map((statement) => statement.results);
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
-}
-
-async function executeRemote(sql) {
-  const auth = spawnSync(
-    process.execPath,
-    ['node_modules/wrangler/bin/wrangler.js', 'auth', 'token', '--json'],
-    { encoding: 'utf8', env: { ...process.env, WRANGLER_LOG_LEVEL: 'none' } }
-  );
-  if (auth.error || auth.status !== 0) {
-    throw new Error('Wrangler authentication failed. Run npx wrangler whoami.');
-  }
-
-  const { token } = JSON.parse(auth.stdout);
-  const config = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'));
-  const database = config.d1_databases.find((binding) => binding.binding === 'APPLICATIONS');
-  const account = process.env.CLOUDFLARE_ACCOUNT_ID ?? 'eda57ebbc64f78ba29c58c2888f22ea0';
-  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${account}/d1/database/${database.database_id}/query`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sql }),
-    signal: AbortSignal.timeout(30000)
-  });
-  const body = await response.json();
-
-  if (!response.ok || !body.success || body.result.some((statement) => !statement.success)) {
-    throw new Error('Cloudflare D1 rejected the query. Check permissions and database migrations.');
-  }
-
-  return body.result.map((statement) => statement.results);
-}
-
 function csvCell(value) {
   let cell = String(value ?? '');
 
   // Prefix spreadsheet formulas, including those hidden behind whitespace.
-  if (/^[\u0000-\u0020]*[=+\-@]/.test(cell) || /^[\t\r\n]/.test(cell)) {
+  if (/^[\s\p{Cc}\p{Cf}]*[=+\-@＝＋－＠]/u.test(cell) || /^[\t\r\n]/.test(cell)) {
     cell = `'${cell}`;
   }
 
@@ -204,13 +124,8 @@ function csvCell(value) {
 
 async function run() {
   const args = process.argv.slice(2);
-  const local = args[0] === '--local';
-  if (local) {
-    args.shift();
-  }
-
+  const query = selectDatabase(args);
   const [command, first, second, ...rest] = args;
-  const query = local ? executeLocal : executeRemote;
   const filter = (selected) => (selected === undefined ? '' : `WHERE status = ${status(selected)}`);
 
   if (command === 'list') {
@@ -227,7 +142,7 @@ async function run() {
   if (command === 'view' && first && !second) {
     const ref = reference(first);
     const [applications, history, notes] = await query(`
-      SELECT ${columns.join(', ')} FROM applications WHERE reference = ${ref};
+      ${applicationRows} WHERE applications.reference = ${ref};
       SELECT status, created_at FROM status_history WHERE application_reference = ${ref} ORDER BY id;
       SELECT id, note, created_at FROM administrative_notes WHERE application_reference = ${ref} ORDER BY id;
     `);
@@ -283,7 +198,7 @@ async function run() {
 
   if (command === 'export' && first?.endsWith('.csv')) {
     const flags = options(args.slice(2), ['--status']);
-    const [rows] = await query(`SELECT ${columns.join(', ')} FROM applications
+    const [rows] = await query(`${applicationRows}
       ${filter(flags['--status'])} ORDER BY created_at DESC, reference`);
     const csv = [
       columns.join(','),

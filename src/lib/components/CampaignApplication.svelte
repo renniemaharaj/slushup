@@ -3,6 +3,7 @@
   import { ArrowLeft, ArrowRight, CircleCheck, Clock3 } from '@lucide/svelte';
   import { campaignPath } from '#lib/content/promotion.ts';
   import { applicationEndpoint, fetchIntake, type Intake } from '#lib/application/intake.ts';
+  import { normalizeReferralCode, referralDetailsMax } from '#lib/application/referrals.mjs';
   import {
     acknowledgementVersion,
     applicationAction,
@@ -23,7 +24,7 @@
     { title: 'About you', keys: ['applicantName', 'email', 'telephone'] },
     { title: 'Your business', keys: ['businessName', 'location', 'industry', 'description'] },
     { title: 'Your online presence', keys: ['website', 'social', 'requirements'] },
-    { title: 'Review and submit', keys: ['referral'] }
+    { title: 'Review and submit', keys: [] }
   ];
 
   const fieldHints: Record<string, string> = {
@@ -34,6 +35,12 @@
     requirements: 'For example, showcase products, explain your services or take enquiries.'
   };
   let intake = $state<Intake>();
+  let referralSourceId = $state('');
+  const showReferralDetails = $derived(
+    intake?.referralSources?.some(
+      ({ id, allowsDetails }) => allowsDetails && String(id) === referralSourceId
+    )
+  );
   let loading = $state(true);
   let availabilityError = $state('');
   let challengeError = $state('');
@@ -66,7 +73,9 @@
     availabilityError = '';
 
     try {
-      intake = await fetchIntake();
+      const code = normalizeReferralCode(new URL(window.location.href).searchParams.get('ref'));
+      intake = await fetchIntake(code);
+      referralSourceId = intake.selectedReferralId == null ? '' : String(intake.selectedReferralId);
       loading = false;
       if (intake.open) {
         await tick();
@@ -147,7 +156,7 @@
     );
   }
 
-  function fieldError(control: HTMLInputElement | HTMLTextAreaElement) {
+  function fieldError(control: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) {
     if (control.name === 'acknowledgement') {
       return control.validity.valueMissing
         ? 'Confirm that you have read the programme terms and privacy notice.'
@@ -174,7 +183,7 @@
       }
     }
 
-    if (control.validity.tooLong) {
+    if (!(control instanceof HTMLSelectElement) && control.validity.tooLong) {
       return `Use at most ${control.maxLength} characters.`;
     }
 
@@ -183,7 +192,11 @@
 
   function updateFieldError(event: Event) {
     const control = event.target;
-    if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement)) {
+    if (!(
+      control instanceof HTMLInputElement ||
+      control instanceof HTMLTextAreaElement ||
+      control instanceof HTMLSelectElement
+    )) {
       return;
     }
 
@@ -212,9 +225,9 @@
 
     const form = event.currentTarget as HTMLFormElement;
     const invalid: FormErrors = {};
-    const controls = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-      'input[id][name], textarea[id][name]'
-    );
+    const controls = form.querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >('input[id][name], textarea[id][name], select[id][name]');
 
     for (const control of controls) {
       const message = fieldError(control);
@@ -249,6 +262,7 @@
     try {
       const response = await fetch(`${applicationEndpoint}/applications`, {
         method: 'POST',
+        credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
@@ -381,7 +395,7 @@
       </div>
     {/if}
 
-    <form onsubmit={submit} oninput={updateFieldError} novalidate>
+    <form method="post" onsubmit={submit} oninput={updateFieldError} novalidate>
       {#each sections as section, index (section.title)}
         <fieldset disabled={sending}>
           <legend><span aria-hidden="true">0{index + 1}</span> {section.title}</legend>
@@ -393,7 +407,7 @@
                 [hint && `${field.key}-hint`, error && `${field.key}-error`]
                   .filter(Boolean)
                   .join(' ') || undefined}
-              <div class:wide={field.multiline || field.key === 'referral'}>
+              <div class:wide={field.multiline}>
                 <label for={field.key}>
                   {field.label}
                   {#if field.optional}<span class="optional">(optional)</span>{/if}
@@ -425,6 +439,46 @@
                 </div>
               </div>
             {/each}
+            {#if index === 3}
+              <div class="wide">
+                <label for="referralSourceId">
+                  How did you hear about this initiative? <span class="optional">(optional)</span>
+                </label>
+                <select
+                  id="referralSourceId"
+                  name="referralSourceId"
+                  bind:value={referralSourceId}
+                  aria-invalid={errors.referralSourceId ? 'true' : undefined}
+                  aria-describedby={errors.referralSourceId ? 'referral-source-error' : undefined}
+                >
+                  <option value="">Select a source</option>
+                  {#each intake.referralSources ?? [] as source (source.id)}
+                    <option value={String(source.id)}>{source.name}</option>
+                  {/each}
+                </select>
+                {#if errors.referralSourceId}
+                  <p class="error" id="referral-source-error">{errors.referralSourceId}</p>
+                {/if}
+              </div>
+              {#if showReferralDetails}
+                <div class="wide">
+                  <label for="referralOther">
+                    Specify the source <span class="optional">(optional)</span>
+                  </label>
+                  <input
+                    id="referralOther"
+                    name="referralOther"
+                    type="text"
+                    maxlength={referralDetailsMax}
+                    aria-invalid={errors.referralOther ? 'true' : undefined}
+                    aria-describedby={errors.referralOther ? 'referral-other-error' : undefined}
+                  />
+                  {#if errors.referralOther}
+                    <p class="error" id="referral-other-error">{errors.referralOther}</p>
+                  {/if}
+                </div>
+              {/if}
+            {/if}
           </div>
           {#if index === 3}
             <label class="choice">
@@ -647,7 +701,7 @@
     font-weight: 650;
   }
 
-  :is(input:not([type='checkbox']), textarea) {
+  :is(input:not([type='checkbox']), textarea, select) {
     width: 100%;
     min-height: 44px;
     padding: var(--campaign-space-1) var(--campaign-space-2);
@@ -657,7 +711,7 @@
     color: var(--forest-deep);
   }
 
-  :is(input, textarea)[aria-invalid='true'] {
+  :is(input, textarea, select)[aria-invalid='true'] {
     border-color: var(--campaign-red);
   }
 

@@ -9,7 +9,8 @@ import {
 
 export const onRequest = applicationRoute('POST', async ({ request, env }) => {
   const contentType = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
-  if (contentType !== 'application/json') {
+  const encoding = request.headers.get('Content-Encoding');
+  if (contentType !== 'application/json' || (encoding && encoding !== 'identity')) {
     return json({ message: 'Send a JSON application.' }, 415);
   }
 

@@ -90,3 +90,49 @@ for (const width of [390, 768, 1440]) {
     expect((await header.boundingBox())!.y).toBeLessThan(0);
   });
 }
+
+test('campaign wheel smoothing follows the desktop motion preference', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/api/light-up-trinidad/intake', (route) =>
+    route.fulfill({ json: { open: false, announcement: '', siteKey: 'test' } })
+  );
+
+  await page.goto('/light-up-trinidad/');
+  const document = page.locator('html');
+  await expect(document).toHaveClass(/\blenis\b/);
+  await page.mouse.move(715, 450);
+  await page.mouse.wheel(0, 250);
+  await expect(document).toHaveClass(/\blenis-smooth\b/);
+
+  await page.getByRole('link', { name: 'Programme terms and FAQ' }).click();
+  await expect(page).toHaveURL(/#programme-terms$/);
+  await expect
+    .poll(async () => {
+      const heading = await page
+        .getByRole('heading', { name: 'Frequently asked questions' })
+        .boundingBox();
+      const header = await page.getByRole('banner').boundingBox();
+      return heading!.y > header!.y + header!.height && heading!.y < 200;
+    })
+    .toBe(true);
+
+  await page.getByRole('link', { name: 'View application portal' }).last().click();
+  await expect(page).toHaveURL(/\/light-up-trinidad\/apply\/$/);
+  await expect(document).toHaveClass(/\blenis\b/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(document).not.toHaveClass(/\blenis\b/);
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(document).not.toHaveClass(/\blenis\b/);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(document).toHaveClass(/\blenis\b/);
+  await page
+    .getByRole('navigation', { name: 'Legal and policies' })
+    .getByRole('link', { name: 'Privacy Policy' })
+    .click();
+  await expect(page).toHaveURL(/\/privacy-policy\/$/);
+  await expect(document).not.toHaveClass(/\blenis\b/);
+});

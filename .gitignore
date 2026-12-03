@@ -35,3 +35,12 @@ artifacts/
 .dev.vars*
 .env*
 *.csv
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.dump
+*.sql
+!migrations/*.sql

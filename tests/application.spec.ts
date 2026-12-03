@@ -6,11 +6,23 @@ const apiPath = '**/api/light-up-trinidad';
 
 test('open form is responsive and shows validation and a receipt', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route(`${apiPath}/intake`, (route) =>
-    route.fulfill({
-      json: { open: true, announcement: '', siteKey: 'test' }
-    })
-  );
+  await page.route(`${apiPath}/intake?*`, (route) => {
+    expect(new URL(route.request().url()).searchParams.get('ref')).toBe('MAHABIRSINGH');
+    return route.fulfill({
+      json: {
+        open: true,
+        announcement: '',
+        siteKey: 'test',
+        selectedReferralId: 6,
+        referralSources: [
+          { id: 1, name: 'Facebook', allowsDetails: false },
+          { id: 6, name: 'Shane Mahabirsingh', allowsDetails: false },
+          { id: 7, name: 'Other', allowsDetails: true },
+          { id: 8, name: '<script>inert marker</script>', allowsDetails: false }
+        ]
+      }
+    });
+  });
   await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
     route.fulfill({
       contentType: 'text/javascript',
@@ -51,7 +63,8 @@ test('open form is responsive and shows validation and a receipt', async ({ page
     expect(payload.academicInterest).toBe(attempts > 1);
     expect(payload.website).toBe('');
     expect(payload.social).toBe('');
-    expect(payload.referral).toBe('');
+    expect(payload.referralSourceId).toBe(['7', '1', ''][attempts]);
+    expect(payload.referralOther).toBe(attempts === 0 ? 'Test community' : undefined);
     expect(payload.acknowledgement).toBe(true);
     expect(payload.token).toBe('token');
     requestId ??= payload.requestId;
@@ -77,7 +90,16 @@ test('open form is responsive and shows validation and a receipt', async ({ page
     }
   });
 
-  await page.goto(pagePath);
+  await page.goto(`${pagePath}?ref=%20Mahabirsingh%20`);
+  const referral = page.getByLabel(/How did you hear about this initiative/);
+  await expect(referral).toHaveValue('6');
+  await expect(referral.getByRole('option', { name: '<script>inert marker</script>' })).toHaveCount(
+    1
+  );
+  await expect(referral.locator('script')).toHaveCount(0);
+  await expect(page.getByLabel(/Specify the source/)).toHaveCount(0);
+  await referral.selectOption('7');
+  await page.getByLabel(/Specify the source/).fill('Test community');
   await expect(page.getByText('Applications are open.')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: /academic initiative/ })).not.toBeChecked();
   await expect(page.getByRole('checkbox', { name: /I have read/ })).not.toBeChecked();
@@ -140,12 +162,15 @@ test('open form is responsive and shows validation and a receipt', async ({ page
   await expect(page.getByLabel('Telephone number')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByRole('alert')).toBeFocused();
   await page.getByLabel('Telephone number').fill('+1 868 555 0100');
+  await referral.selectOption('1');
+  await expect(page.getByLabel(/Specify the source/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Submit application' }).click();
   await expect(
     page.getByText('We could not confirm receipt. Please try again from this page.')
   ).toBeVisible();
   await expect(page.getByLabel('Applicant name')).toHaveValue('Jamie Example');
   await expect(page.getByLabel('Telephone number')).toHaveValue('+1 868 555 0100');
+  await referral.selectOption('');
   await page.getByRole('checkbox', { name: /academic initiative/ }).check();
   await page.getByRole('button', { name: 'Submit application' }).click();
   await expect(page.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
@@ -159,7 +184,7 @@ test('open form is responsive and shows validation and a receipt', async ({ page
 test('closed intake keeps programme information available without loading Turnstile', async ({
   page
 }) => {
-  await page.route(`${apiPath}/intake`, (route) =>
+  await page.route(`${apiPath}/intake**`, (route) =>
     route.fulfill({
       json: { open: false, announcement: 'Check again next month.', siteKey: 'test' }
     })

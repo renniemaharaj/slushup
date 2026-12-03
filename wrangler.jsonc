@@ -27,11 +27,24 @@
           "database_name": "light-up-trinidad-2028",
           "database_id": "c97f136f-0915-4f8c-aaee-0e79b72ed05d"
         }
+      ],
+      "services": [
+        {
+          "binding": "INTAKE_RATE",
+          "service": "light-up-trinidad-intake-rate"
+        }
       ]
     },
     "production": {
       "vars": {},
-      "d1_databases": []
+      "d1_databases": [],
+      "services": []
     }
-  }
+  },
+  "services": [
+    {
+      "binding": "INTAKE_RATE",
+      "service": "light-up-trinidad-intake-rate"
+    }
+  ]
 }

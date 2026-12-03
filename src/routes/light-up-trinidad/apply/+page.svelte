@@ -142,9 +142,10 @@
       <div>
         <p>
           TheWriterCo uses your application details to assess eligibility, contact you about your
-          application and administer the programme. If you opt in, we may contact you separately
-          about the academic initiative. Please leave out identity documents, passwords, payment
-          information and other sensitive details.
+          application and administer the programme. Optional referral answers help us understand how
+          people hear about the programme. If you opt in, we may contact you separately about the
+          academic initiative. Please leave out identity documents, passwords, payment information
+          and other sensitive details.
         </p>
         <p>
           Cloudflare hosts the private application database and processes technical information for
