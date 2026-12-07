@@ -1,11 +1,15 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
   import { fly } from 'svelte/transition';
   import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/svelte';
   import type { ProjectMedia } from '#lib/content/projects.ts';
 
-  let { images, mapCredit = false }: { images: ProjectMedia[]; mapCredit?: boolean } = $props();
+  let {
+    images,
+    mapCredit = false,
+    preview
+  }: { images: ProjectMedia[]; mapCredit?: boolean; preview?: Snippet<[ProjectMedia]> } = $props();
 
   let interactive = $state(false);
   let scrolling = $state(false);
@@ -77,37 +81,48 @@
   <h2 id="screenshots-heading">Explore the interface</h2>
   <div class="showcase-layout" class:scrolling>
     <div class="stage">
+      {#snippet frame()}
+        <div class="stage-surround" class:phone={image.height > image.width}>
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            {#if preview}
+              {@render preview(image)}
+            {:else}
+              <div class="image-stage" class:portrait={image.height > image.width}>
+                {#key image.src}
+                  <img
+                    src={image.src}
+                    srcset={`${image.thumbnail} ${image.width / 2}w, ${image.src} ${image.width}w`}
+                    sizes="(min-width: 880px) 60vw, 90vw"
+                    alt={image.alt}
+                    width={image.width}
+                    height={image.height}
+                    decoding="async"
+                    transition:fly={{
+                      y: 8,
+                      duration: prefersReducedMotion.current ? 0 : 260
+                    }}
+                  />
+                {/key}
+              </div>
+            {/if}
+          </div>
+        </div>
+      {/snippet}
+      {#snippet fullSize()}
+        <span class="full-size">
+          Open full-size image <ArrowUpRight size={16} aria-hidden="true" />
+        </span>
+      {/snippet}
+      {#if preview}{@render frame()}{/if}
       <a
         class="stage-link"
         href={image.src}
         aria-label={`Open full-size screenshot of ${image.label}`}
         data-sveltekit-reload
       >
-        <div class="stage-surround" class:phone={image.height > image.width}>
-          <div class="frame">
-            <div class="frame-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="image-stage" class:portrait={image.height > image.width}>
-              {#key image.src}
-                <img
-                  src={image.src}
-                  srcset={`${image.thumbnail} ${image.width / 2}w, ${image.src} ${image.width}w`}
-                  sizes="(min-width: 880px) 60vw, 90vw"
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  decoding="async"
-                  transition:fly={{
-                    y: 8,
-                    duration: prefersReducedMotion.current ? 0 : 260
-                  }}
-                />
-              {/key}
-            </div>
-          </div>
-        </div>
-        <span class="full-size">
-          Open full-size image <ArrowUpRight size={16} aria-hidden="true" />
-        </span>
+        {#if !preview}{@render frame()}{/if}
+        {@render fullSize()}
       </a>
       {#if !scrolling}
         <div

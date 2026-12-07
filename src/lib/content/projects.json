@@ -442,7 +442,7 @@
         "height": 693,
         "label": "Algebra workspace",
         "alt": "Axiom workspace with a quadratic expression linked to its graph",
-        "caption": "A quadratic expression and its coordinate plane share the canvas with the inspector and timeline.",
+        "caption": "The linked coordinate plane follows the quadratic expression as Axiom replays the timeline.",
         "cover": true
       }
     ],

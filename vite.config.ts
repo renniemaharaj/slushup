@@ -6,6 +6,7 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, loadEnv } from 'vite';
 import { defaultApplicationApiOrigin } from './src/lib/application/fields.ts';
+import { axiomOrigin } from './src/lib/content/axiom-origin.ts';
 import { profile } from './src/lib/content/profile.ts';
 
 const staticSite = adapter({ pages: 'build', assets: 'build', strict: true, precompress: false });
@@ -56,8 +57,8 @@ const siteWithSitemap: Adapter = {
 };
 
 export default defineConfig(({ mode }) => {
-  const api = loadEnv(mode, process.cwd()).VITE_APPLICATION_API_ORIGIN;
-  const apiUrl = new URL(api || defaultApplicationApiOrigin);
+  const env = loadEnv(mode, process.cwd());
+  const apiUrl = new URL(env.VITE_APPLICATION_API_ORIGIN || defaultApplicationApiOrigin);
   if (apiUrl.protocol !== 'https:' && apiUrl.protocol !== 'http:') {
     throw new Error('The application API needs an HTTP or HTTPS origin.');
   }
@@ -65,6 +66,7 @@ export default defineConfig(({ mode }) => {
   type KitConfig = NonNullable<Parameters<typeof sveltekit>[0]>;
   type ConnectSources = NonNullable<NonNullable<KitConfig['csp']>['directives']>['connect-src'];
   const apiOrigin = apiUrl.origin as NonNullable<ConnectSources>[number];
+  const embedOrigin = axiomOrigin(env.VITE_AXIOM_ORIGIN) as NonNullable<ConnectSources>[number];
   const turnstile = 'https://challenges.cloudflare.com';
 
   return {
@@ -78,7 +80,7 @@ export default defineConfig(({ mode }) => {
             'default-src': ['self'],
             'script-src': ['self', turnstile],
             'style-src': ['self', 'unsafe-inline'],
-            'frame-src': [turnstile],
+            'frame-src': [turnstile, embedOrigin],
             'connect-src': ['self', apiOrigin, turnstile],
             'img-src': ['self', 'data:', 'https://tile.openstreetmap.org'],
             'object-src': ['none'],

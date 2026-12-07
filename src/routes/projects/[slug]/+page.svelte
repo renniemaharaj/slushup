@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AxiomPreview from '#lib/components/AxiomPreview.svelte';
   import Github from '#lib/components/GithubIcon.svelte';
   import { ArrowUpRight, Check } from '@lucide/svelte';
   import SEO from '#lib/components/SEO.svelte';
@@ -8,7 +9,7 @@
   import JvmsContributions from '#lib/components/JvmsContributions.svelte';
   import Button from '#lib/components/Button.svelte';
   import { profile } from '#lib/content/profile.ts';
-  import { projects, type Project } from '#lib/content/projects.ts';
+  import { projects, type Project, type ProjectMedia } from '#lib/content/projects.ts';
   import { author } from '#lib/content/seo.ts';
 
   let { data }: { data: { project: Project } } = $props();
@@ -71,7 +72,14 @@
     </div>
     {#if project.media.length}
       {#key project.slug}
-        <ProjectShowcase images={project.media} mapCredit={project.slug === 'chronicle'} />
+        {#snippet interactivePreview(image: ProjectMedia)}
+          <AxiomPreview {image} />
+        {/snippet}
+        <ProjectShowcase
+          images={project.media}
+          mapCredit={project.slug === 'chronicle'}
+          preview={project.slug === 'axiom' ? interactivePreview : undefined}
+        />
       {/key}
     {:else}
       <ProjectVisual {project} linked={false} />
@@ -82,14 +90,15 @@
         <ul class="tags">
           {#each project.technologies as technology}<li>{technology}</li>{/each}
         </ul>
-        {#if project.liveUrl}
-          <Button href={project.liveUrl}>Open live app</Button>
-        {/if}
-        <Button href={source} leading={Github} variant="outline">View source</Button><a
-          class="text-link"
-          href="/credits/"
-          >Sources &amp; media credits <ArrowUpRight size={16} aria-hidden="true" /></a
-        >
+        <div class="case-actions">
+          {#if project.liveUrl}
+            <Button href={project.liveUrl}>Open live app</Button>
+          {/if}
+          <Button href={source} leading={Github} variant="outline">View source</Button>
+        </div>
+        <a class="text-link" href="/credits/">
+          Sources &amp; media credits <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
       </aside>
       <div class="case-narrative">
         <section aria-labelledby="overview">
@@ -231,6 +240,12 @@
 
   aside .tags {
     margin-bottom: 1.7rem;
+  }
+
+  .case-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 
   aside > a {

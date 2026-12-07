@@ -22,6 +22,8 @@ npm run test:e2e
 
 Playwright starts a fresh production preview at `127.0.0.1:4181`. It uses `/usr/bin/chromium`; override `PLAYWRIGHT_CHROMIUM_PATH` if needed. Avoid starting a separate server on that test port. `build/` contains the independently deployable static site, including all six case-study routes and the credits page. Hosting does not require Node or GitHub credentials.
 
+The Axiom preview uses the hosted workspace runtime by default. To review it against a local build of Axiom, run the portfolio with `VITE_AXIOM_ORIGIN=http://127.0.0.1:4174`. Set the origin when building if you use the static preview server.
+
 ## Content
 
 - `src/lib/content/profile.ts`: identity, contact details, navigation.

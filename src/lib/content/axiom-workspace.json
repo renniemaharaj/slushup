@@ -1,0 +1,489 @@
+{
+  "version": 1,
+  "workspace": {
+    "version": 1,
+    "name": "The flapping parabola",
+    "items": [
+      {
+        "id": "quadratic",
+        "name": "Expression",
+        "position": { "x": 0, "y": 71 },
+        "kind": "expression",
+        "expressions": [
+          {
+            "id": "u:11",
+            "kind": "operation",
+            "op": "=",
+            "args": [
+              { "id": "u:1", "kind": "symbol", "value": "y" },
+              {
+                "id": "u:10",
+                "kind": "operation",
+                "op": "+",
+                "args": [
+                  {
+                    "id": "u:8",
+                    "kind": "operation",
+                    "op": "-",
+                    "args": [
+                      {
+                        "id": "u:4",
+                        "kind": "operation",
+                        "op": "^",
+                        "args": [
+                          { "id": "u:2", "kind": "symbol", "value": "x" },
+                          { "id": "u:3", "kind": "number", "value": "2" }
+                        ]
+                      },
+                      {
+                        "id": "u:7",
+                        "kind": "operation",
+                        "op": "·",
+                        "args": [
+                          { "id": "u:5", "kind": "number", "value": "4" },
+                          { "id": "u:6", "kind": "symbol", "value": "x" }
+                        ]
+                      }
+                    ]
+                  },
+                  { "id": "u:9", "kind": "number", "value": "3" }
+                ]
+              }
+            ]
+          }
+        ],
+        "derivation": {
+          "head": "up",
+          "steps": [
+            {
+              "id": "original",
+              "expressions": [
+                {
+                  "id": "u:11",
+                  "kind": "operation",
+                  "op": "=",
+                  "args": [
+                    { "id": "u:1", "kind": "symbol", "value": "y" },
+                    {
+                      "id": "u:10",
+                      "kind": "operation",
+                      "op": "+",
+                      "args": [
+                        {
+                          "id": "u:8",
+                          "kind": "operation",
+                          "op": "-",
+                          "args": [
+                            {
+                              "id": "u:4",
+                              "kind": "operation",
+                              "op": "^",
+                              "args": [
+                                { "id": "u:2", "kind": "symbol", "value": "x" },
+                                { "id": "u:3", "kind": "number", "value": "2" }
+                              ]
+                            },
+                            {
+                              "id": "u:7",
+                              "kind": "operation",
+                              "op": "·",
+                              "args": [
+                                { "id": "u:5", "kind": "number", "value": "4" },
+                                { "id": "u:6", "kind": "symbol", "value": "x" }
+                              ]
+                            }
+                          ]
+                        },
+                        { "id": "u:9", "kind": "number", "value": "3" }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "conditions": [[]],
+              "changes": []
+            },
+            {
+              "id": "down",
+              "parent": "original",
+              "expressions": [
+                {
+                  "id": "u:11",
+                  "kind": "operation",
+                  "op": "=",
+                  "args": [
+                    { "id": "u:1", "kind": "symbol", "value": "y" },
+                    {
+                      "id": "u:8",
+                      "kind": "operation",
+                      "op": "-",
+                      "args": [
+                        {
+                          "id": "u:10",
+                          "kind": "operation",
+                          "op": "+",
+                          "args": [
+                            {
+                              "id": "d:5",
+                              "kind": "operation",
+                              "op": "neg",
+                              "args": [
+                                {
+                                  "id": "u:4",
+                                  "kind": "operation",
+                                  "op": "^",
+                                  "args": [
+                                    { "id": "u:2", "kind": "symbol", "value": "x" },
+                                    { "id": "u:3", "kind": "number", "value": "2" }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "id": "u:7",
+                              "kind": "operation",
+                              "op": "·",
+                              "args": [
+                                { "id": "u:5", "kind": "number", "value": "4" },
+                                { "id": "u:6", "kind": "symbol", "value": "x" }
+                              ]
+                            }
+                          ]
+                        },
+                        { "id": "d:10", "kind": "number", "value": "1" }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "conditions": [[]],
+              "changes": [
+                {
+                  "line": 0,
+                  "change": {
+                    "label": "Flip the parabola",
+                    "before": {
+                      "id": "u:11",
+                      "kind": "operation",
+                      "op": "=",
+                      "args": [
+                        { "id": "u:1", "kind": "symbol", "value": "y" },
+                        {
+                          "id": "u:10",
+                          "kind": "operation",
+                          "op": "+",
+                          "args": [
+                            {
+                              "id": "u:8",
+                              "kind": "operation",
+                              "op": "-",
+                              "args": [
+                                {
+                                  "id": "u:4",
+                                  "kind": "operation",
+                                  "op": "^",
+                                  "args": [
+                                    { "id": "u:2", "kind": "symbol", "value": "x" },
+                                    { "id": "u:3", "kind": "number", "value": "2" }
+                                  ]
+                                },
+                                {
+                                  "id": "u:7",
+                                  "kind": "operation",
+                                  "op": "·",
+                                  "args": [
+                                    { "id": "u:5", "kind": "number", "value": "4" },
+                                    { "id": "u:6", "kind": "symbol", "value": "x" }
+                                  ]
+                                }
+                              ]
+                            },
+                            { "id": "u:9", "kind": "number", "value": "3" }
+                          ]
+                        }
+                      ]
+                    },
+                    "after": {
+                      "id": "u:11",
+                      "kind": "operation",
+                      "op": "=",
+                      "args": [
+                        { "id": "u:1", "kind": "symbol", "value": "y" },
+                        {
+                          "id": "u:8",
+                          "kind": "operation",
+                          "op": "-",
+                          "args": [
+                            {
+                              "id": "u:10",
+                              "kind": "operation",
+                              "op": "+",
+                              "args": [
+                                {
+                                  "id": "d:5",
+                                  "kind": "operation",
+                                  "op": "neg",
+                                  "args": [
+                                    {
+                                      "id": "u:4",
+                                      "kind": "operation",
+                                      "op": "^",
+                                      "args": [
+                                        { "id": "u:2", "kind": "symbol", "value": "x" },
+                                        { "id": "u:3", "kind": "number", "value": "2" }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "u:7",
+                                  "kind": "operation",
+                                  "op": "·",
+                                  "args": [
+                                    { "id": "u:5", "kind": "number", "value": "4" },
+                                    { "id": "u:6", "kind": "symbol", "value": "x" }
+                                  ]
+                                }
+                              ]
+                            },
+                            { "id": "d:10", "kind": "number", "value": "1" }
+                          ]
+                        }
+                      ]
+                    },
+                    "verdict": { "status": "valid", "reason": "Edited mathematical input." },
+                    "provenance": [
+                      { "from": "u:11", "to": "u:11" },
+                      { "from": "u:1", "to": "u:1" },
+                      { "from": "u:8", "to": "u:8" },
+                      { "from": "u:10", "to": "u:10" },
+                      { "from": "u:4", "to": "u:4" },
+                      { "from": "u:2", "to": "u:2" },
+                      { "from": "u:3", "to": "u:3" },
+                      { "from": "u:7", "to": "u:7" },
+                      { "from": "u:5", "to": "u:5" },
+                      { "from": "u:6", "to": "u:6" }
+                    ],
+                    "rule": "edit",
+                    "proof": "modification",
+                    "conditions": []
+                  }
+                }
+              ]
+            },
+            {
+              "id": "up",
+              "parent": "down",
+              "expressions": [
+                {
+                  "id": "u:11",
+                  "kind": "operation",
+                  "op": "=",
+                  "args": [
+                    { "id": "u:1", "kind": "symbol", "value": "y" },
+                    {
+                      "id": "u:10",
+                      "kind": "operation",
+                      "op": "+",
+                      "args": [
+                        {
+                          "id": "u:8",
+                          "kind": "operation",
+                          "op": "-",
+                          "args": [
+                            {
+                              "id": "u:4",
+                              "kind": "operation",
+                              "op": "^",
+                              "args": [
+                                { "id": "u:2", "kind": "symbol", "value": "x" },
+                                { "id": "u:3", "kind": "number", "value": "2" }
+                              ]
+                            },
+                            {
+                              "id": "u:7",
+                              "kind": "operation",
+                              "op": "·",
+                              "args": [
+                                { "id": "u:5", "kind": "number", "value": "4" },
+                                { "id": "u:6", "kind": "symbol", "value": "x" }
+                              ]
+                            }
+                          ]
+                        },
+                        { "id": "u:9", "kind": "number", "value": "3" }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "conditions": [[]],
+              "changes": [
+                {
+                  "line": 0,
+                  "change": {
+                    "label": "Return to the opening parabola",
+                    "before": {
+                      "id": "u:11",
+                      "kind": "operation",
+                      "op": "=",
+                      "args": [
+                        { "id": "u:1", "kind": "symbol", "value": "y" },
+                        {
+                          "id": "u:8",
+                          "kind": "operation",
+                          "op": "-",
+                          "args": [
+                            {
+                              "id": "u:10",
+                              "kind": "operation",
+                              "op": "+",
+                              "args": [
+                                {
+                                  "id": "d:5",
+                                  "kind": "operation",
+                                  "op": "neg",
+                                  "args": [
+                                    {
+                                      "id": "u:4",
+                                      "kind": "operation",
+                                      "op": "^",
+                                      "args": [
+                                        { "id": "u:2", "kind": "symbol", "value": "x" },
+                                        { "id": "u:3", "kind": "number", "value": "2" }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "u:7",
+                                  "kind": "operation",
+                                  "op": "·",
+                                  "args": [
+                                    { "id": "u:5", "kind": "number", "value": "4" },
+                                    { "id": "u:6", "kind": "symbol", "value": "x" }
+                                  ]
+                                }
+                              ]
+                            },
+                            { "id": "d:10", "kind": "number", "value": "1" }
+                          ]
+                        }
+                      ]
+                    },
+                    "after": {
+                      "id": "u:11",
+                      "kind": "operation",
+                      "op": "=",
+                      "args": [
+                        { "id": "u:1", "kind": "symbol", "value": "y" },
+                        {
+                          "id": "u:10",
+                          "kind": "operation",
+                          "op": "+",
+                          "args": [
+                            {
+                              "id": "u:8",
+                              "kind": "operation",
+                              "op": "-",
+                              "args": [
+                                {
+                                  "id": "u:4",
+                                  "kind": "operation",
+                                  "op": "^",
+                                  "args": [
+                                    { "id": "u:2", "kind": "symbol", "value": "x" },
+                                    { "id": "u:3", "kind": "number", "value": "2" }
+                                  ]
+                                },
+                                {
+                                  "id": "u:7",
+                                  "kind": "operation",
+                                  "op": "·",
+                                  "args": [
+                                    { "id": "u:5", "kind": "number", "value": "4" },
+                                    { "id": "u:6", "kind": "symbol", "value": "x" }
+                                  ]
+                                }
+                              ]
+                            },
+                            { "id": "u:9", "kind": "number", "value": "3" }
+                          ]
+                        }
+                      ]
+                    },
+                    "verdict": { "status": "valid", "reason": "Edited mathematical input." },
+                    "provenance": [
+                      { "from": "u:11", "to": "u:11" },
+                      { "from": "u:1", "to": "u:1" },
+                      { "from": "u:10", "to": "u:10" },
+                      { "from": "u:8", "to": "u:8" },
+                      { "from": "u:4", "to": "u:4" },
+                      { "from": "u:2", "to": "u:2" },
+                      { "from": "u:3", "to": "u:3" },
+                      { "from": "u:7", "to": "u:7" },
+                      { "from": "u:5", "to": "u:5" },
+                      { "from": "u:6", "to": "u:6" }
+                    ],
+                    "rule": "edit",
+                    "proof": "modification",
+                    "conditions": []
+                  }
+                }
+              ]
+            }
+          ],
+          "branches": [{ "id": "main", "name": "Main", "tip": "up", "color": 0 }]
+        }
+      },
+      {
+        "id": "plane",
+        "name": "Coordinate plane",
+        "position": { "x": 380, "y": 0 },
+        "kind": "spatial",
+        "spec": {
+          "kind": "plane",
+          "expressionId": "quadratic",
+          "parameters": { "xMin": -2, "xMax": 6, "yMin": -3, "yMax": 6, "marker": 2 }
+        }
+      }
+    ],
+    "links": [
+      { "id": "quadratic-plane", "source": "quadratic", "target": "plane", "binding": true }
+    ],
+    "clips": []
+  },
+  "settings": {
+    "interaction": { "mode": "read-only", "edit": false, "move": false, "navigate": false },
+    "interface": {
+      "toolbar": false,
+      "left": false,
+      "right": false,
+      "timeline": false,
+      "transport": true,
+      "help": false,
+      "open": false
+    },
+    "presentation": {
+      "theme": "light",
+      "background": "standard",
+      "viewport": "fit",
+      "padding": 0.1,
+      "responsive": true,
+      "width": 840,
+      "height": 420
+    },
+    "playback": {
+      "autoplay": "visible",
+      "loop": true,
+      "speed": 1,
+      "initialTime": 0,
+      "mode": "active",
+      "scope": "workspace",
+      "participants": {},
+      "easing": "ease-in-out",
+      "stepDuration": 1.9,
+      "explanations": false
+    }
+  }
+}

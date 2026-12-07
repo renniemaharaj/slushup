@@ -1,239 +1,109 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ChartNoAxesCombined, FunctionSquare, Pause, Play } from '@lucide/svelte';
-  import AxiomPreviewPlot from './AxiomPreviewPlot.svelte';
+  import { axiomOrigin } from '#lib/content/axiom-origin.ts';
+  import workspace from '#lib/content/axiom-workspace.json';
+  import type { ProjectMedia } from '#lib/content/projects.ts';
 
-  let { href }: { href: string } = $props();
-  const descriptionId = $props.id();
-
-  const openingEquation = 'y = x² − 4x + 3';
-  const closingEquation = 'y = −x² + 4x − 1';
-  const transitionTime = 1900;
-  const flapTime = 2 * transitionTime;
-  const flapsPerLoop = 3;
-  const loopTime = flapsPerLoop * flapTime;
-
-  let canvas: HTMLAnchorElement;
-  let elapsed = 0;
-  let blend = $state(0);
-  let visible = $state(false);
-  let tabVisible = $state(false);
-  let reducedMotion = $state(true);
-  let paused = $state(false);
+  let { image }: { image: ProjectMedia } = $props();
+  const origin = axiomOrigin(import.meta.env.VITE_AXIOM_ORIGIN);
+  const channel = 'axiom.embed';
+  const version = 1;
+  let frame: HTMLIFrameElement;
+  let ready = $state(false);
 
   onMount(() => {
-    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    });
+    const controller = new AbortController();
+    const source = new URL('/embed', origin);
+    let requestId: string | undefined;
 
-    function syncMotionPreference() {
-      reducedMotion = motionPreference.matches;
-      if (reducedMotion) {
-        elapsed = 0;
-        blend = 0;
-      }
-    }
+    window.addEventListener(
+      'message',
+      (event: MessageEvent) => {
+        if (event.source !== frame.contentWindow || event.origin !== origin) return;
+        const message = event.data;
+        if (message?.channel !== channel || message.version !== version) return;
 
-    function syncTabVisibility() {
-      tabVisible = !document.hidden;
-    }
+        if (message.type === 'ready' && typeof message.requestId === 'string') {
+          requestId = message.requestId;
+          ready = false;
+          frame.contentWindow?.postMessage(
+            {
+              channel,
+              version,
+              type: 'initialize',
+              requestId,
+              instructions: JSON.stringify(workspace)
+            },
+            origin
+          );
+        } else if (requestId && message.requestId === requestId) {
+          if (message.type === 'initialized') ready = true;
+          if (message.type === 'error') ready = false;
+        }
+      },
+      { signal: controller.signal }
+    );
 
-    syncMotionPreference();
-    syncTabVisibility();
-    observer.observe(canvas);
-    motionPreference.addEventListener('change', syncMotionPreference);
-    document.addEventListener('visibilitychange', syncTabVisibility);
-
-    return () => {
-      observer.disconnect();
-      motionPreference.removeEventListener('change', syncMotionPreference);
-      document.removeEventListener('visibilitychange', syncTabVisibility);
-    };
-  });
-
-  $effect(() => {
-    if (reducedMotion || paused || !visible || !tabVisible) {
-      return;
-    }
-
-    let frame: number;
-    let previousTime: number | undefined;
-
-    function draw(now: number) {
-      elapsed = (elapsed + now - (previousTime ?? now)) % loopTime;
-      previousTime = now;
-
-      const flapPosition = elapsed % flapTime;
-      const progress = (flapPosition % transitionTime) / transitionTime;
-      const eased = progress * progress * (3 - 2 * progress);
-      blend = flapPosition < transitionTime ? eased : 1 - eased;
-      frame = requestAnimationFrame(draw);
-    }
-
-    frame = requestAnimationFrame(draw);
-
-    return () => cancelAnimationFrame(frame);
+    source.searchParams.set('parent', location.origin);
+    frame.src = source.href;
+    return () => controller.abort();
   });
 </script>
 
-<a
-  bind:this={canvas}
-  class="canvas"
-  {href}
-  aria-label="Explore Axiom Math Studio case study"
-  aria-describedby={descriptionId}
->
-  <span id={descriptionId} class="sr-only">
-    An expression linked to its coordinate plane. The parabola animates from y equals x squared
-    minus four x plus three to y equals negative x squared plus four x minus one and back.
-  </span>
-
-  <div class="workspace" aria-hidden="true">
-    <svg class="connection" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path d="M 13 52 V 62 H 39 V 10 H 69 V 16" />
-    </svg>
-
-    <div class="expression tile">
-      <div class="tile-heading"><FunctionSquare /> Expression</div>
-      <span class="equation">{blend < 0.5 ? openingEquation : closingEquation}</span>
-    </div>
-
-    <div class="plane tile">
-      <div class="tile-heading"><ChartNoAxesCombined /> Coordinate plane</div>
-      <AxiomPreviewPlot {blend} />
-    </div>
-  </div>
-</a>
-
-<div class="controls">
-  {#if !reducedMotion}
-    <button type="button" onclick={() => (paused = !paused)}>
-      {#if paused}
-        <Play size={14} aria-hidden="true" /> Play animation
-      {:else}
-        <Pause size={14} aria-hidden="true" /> Pause animation
-      {/if}
-    </button>
+<div class="axiom-preview" class:ready>
+  {#if !ready}
+    <img
+      src={image.src}
+      srcset={`${image.thumbnail} ${image.width / 2}w, ${image.src} ${image.width}w`}
+      sizes="(max-width: 700px) 90vw, 70vw"
+      width={image.width}
+      height={image.height}
+      alt={image.alt}
+      loading="lazy"
+      decoding="async"
+    />
   {/if}
+  <iframe
+    bind:this={frame}
+    title="Axiom Math Studio interactive parabola"
+    loading="lazy"
+    sandbox="allow-scripts allow-same-origin"
+    referrerpolicy="no-referrer"
+    inert={!ready}
+    aria-hidden={!ready}
+  ></iframe>
 </div>
 
 <style>
-  .canvas {
-    display: block;
-    color: #25223a;
-    container-type: inline-size;
-  }
-
-  .canvas:focus-visible {
+  .axiom-preview {
     position: relative;
-    z-index: 1;
-    outline-offset: -3px;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    min-height: 215px;
+    max-height: 34rem;
+    background: var(--paper);
   }
 
-  .workspace {
-    position: relative;
-    aspect-ratio: 1.74;
-    background: radial-gradient(circle, #dcd7ed 0.8px, transparent 1px) 3px 3px / 15px 15px #f7f6fb;
-  }
-
-  .connection {
+  iframe,
+  img {
     position: absolute;
     inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
   }
 
-  .connection path {
-    fill: none;
-    stroke: #8e75e5;
-    stroke-width: 1.5;
-    stroke-dasharray: 2 3;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .tile {
-    position: absolute;
-    overflow: hidden;
-    border: 1px solid #e4def1;
-    border-radius: clamp(6px, 1.6cqw, 10px);
-    background: white;
-    box-shadow: 0 5px 16px #46327513;
-  }
-
-  .expression {
-    inset: 19% auto 48% 4%;
-    display: flex;
-    width: 32%;
-    flex-direction: column;
-    border-color: #ae9af3;
-  }
-
-  .equation {
-    display: grid;
-    flex: 1;
-    place-items: center;
-    color: #302453;
-    font:
-      italic 3.55cqw/1 Georgia,
-      serif;
-    white-space: nowrap;
-  }
-
-  .plane {
-    inset: 16% 4% auto 42%;
-  }
-
-  .tile-heading {
-    display: flex;
-    align-items: center;
-    gap: 0.8cqw;
-    padding: 1.25cqw 1.65cqw;
-    border-bottom: 1px solid #eeeaf6;
-    font-size: clamp(0.55rem, 2.05cqw, 0.75rem);
-    font-weight: 750;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  .tile-heading :global(svg) {
-    width: 2.9cqw;
-    height: 2.9cqw;
-    flex: none;
-    color: #6850d6;
-  }
-
-  .controls {
-    display: flex;
-    min-height: 44px;
-    justify-content: flex-end;
-    padding-inline: 0.75rem;
-    border-top: 1px solid #e7e2f1;
-    background: #fff;
-  }
-
-  .controls button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding-inline: 0.5rem;
+  iframe {
+    opacity: 0;
     border: 0;
-    border-radius: 0.375rem;
-    background: transparent;
-    color: #5140ad;
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
   }
 
-  .controls button:hover {
-    background: #f4effe;
-    color: #382787;
+  .ready iframe {
+    opacity: 1;
   }
 
-  .controls button:focus-visible {
-    outline: 2px solid #6250d5;
-    outline-offset: -3px;
+  img {
+    object-fit: contain;
+    object-position: center;
   }
 </style>

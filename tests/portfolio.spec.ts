@@ -72,43 +72,95 @@ test('services remain keyboard operable and repository filters update the galler
   await expect(page.locator('.repository-grid > a')).toHaveCount(6);
 });
 
-test('Axiom preview loops between both quadratics and can be paused', async ({ page }) => {
-  await page.clock.install();
-  await page.goto('/#work');
-  const preview = page.getByRole('link', { name: 'Explore Axiom Math Studio case study' });
-  const vertex = preview.locator('.plane circle');
-  const equation = preview.locator('.equation');
+test('initializes the native looping workspace on the portfolio and project page', async ({
+  page
+}) => {
+  await page.route(
+    (url) => url.pathname === '/embed',
+    (route) => {
+      const parentOrigin = new URL(route.request().url()).searchParams.get('parent');
+      const html = `<!doctype html>
+      <p id="workspace"></p>
+      <script>
+        const origin = ${JSON.stringify(parentOrigin)};
+        const channel = 'axiom.embed';
+        const version = 1;
+        const requestId = 'portfolio-test';
 
-  await preview.scrollIntoViewIfNeeded();
-  await expect(preview).toHaveAttribute('href', '/projects/axiom/');
-  const vertexHeight = async () => Number(await vertex.getAttribute('cy'));
-  const sampleMotion = { intervals: [50] };
-  await expect.poll(vertexHeight, sampleMotion).toBeGreaterThan(149);
-  await expect(equation).toHaveText('y = x² − 4x + 3');
-  await expect.poll(vertexHeight, sampleMotion).toBeLessThan(75);
-  await expect(equation).toHaveText('y = −x² + 4x − 1');
+        addEventListener('message', (event) => {
+          const { type, instructions } = event.data;
+          if (event.source !== parent || event.origin !== origin || type !== 'initialize') return;
 
-  await page.getByRole('button', { name: 'Pause animation' }).click();
-  const pausedHeight = await vertex.getAttribute('cy');
-  await page.clock.runFor(2000);
-  await expect(vertex).toHaveAttribute('cy', pausedHeight!);
+          const data = JSON.parse(instructions);
+          document.querySelector('#workspace').textContent = JSON.stringify({
+            name: data.workspace.name,
+            binding: data.workspace.links[0].binding,
+            steps: data.workspace.items[0].derivation.steps.length,
+            loop: data.settings.playback.loop,
+            autoplay: data.settings.playback.autoplay
+          });
+          parent.postMessage({ channel, version, requestId, type: 'initialized' }, origin);
+        });
+        parent.postMessage({ channel, version, requestId, type: 'ready' }, origin);
+      </script>`;
+      return route.fulfill({ contentType: 'text/html', body: html });
+    }
+  );
 
-  await page.getByRole('button', { name: 'Play animation' }).click();
-  await expect.poll(vertexHeight, sampleMotion).toBeGreaterThan(149);
-  await expect(equation).toHaveText('y = x² − 4x + 3');
+  for (const path of ['/#work', '/projects/axiom/']) {
+    await page.goto(path);
+    const preview = page.getByTitle('Axiom Math Studio interactive parabola');
+    await preview.scrollIntoViewIfNeeded();
+    await expect(preview).toHaveAttribute('aria-hidden', 'false');
+    await expect(preview.contentFrame().locator('#workspace')).toHaveText(
+      JSON.stringify({
+        name: 'The flapping parabola',
+        binding: true,
+        steps: 3,
+        loop: true,
+        autoplay: 'visible'
+      })
+    );
+  }
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const iframe = page.getByTitle('Axiom Math Studio interactive parabola');
+    const bounds = await iframe.evaluate((element) => ({
+      width: element.getBoundingClientRect().width,
+      frameWidth: element.parentElement?.parentElement?.clientWidth
+    }));
+    expect(bounds.width).toBeCloseTo(bounds.frameWidth ?? 0, 0);
+  }
+
+  const section = page.getByRole('region', { name: 'Explore the interface' });
+  await expect(
+    section.getByRole('link', { name: 'Open full-size screenshot of Algebra workspace' })
+  ).toHaveAttribute('href', '/projects/axiom-workspace.webp');
+  await page.getByRole('link', { name: 'Open live app' }).scrollIntoViewIfNeeded();
+  const buttons = page.locator('.case-actions');
+  await expect(buttons).toHaveCSS('gap', '12px');
 });
 
-test('Axiom preview stays still with reduced motion', async ({ page }) => {
-  await page.clock.install();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#work');
-  const preview = page.getByRole('link', { name: 'Explore Axiom Math Studio case study' });
-
-  await preview.scrollIntoViewIfNeeded();
-  await page.clock.runFor(4000);
-  await expect(preview.locator('.plane circle')).toHaveAttribute('cy', '152');
-  await expect(preview.locator('.equation')).toHaveText('y = x² − 4x + 3');
-  await expect(page.getByRole('button', { name: 'Pause animation' })).toHaveCount(0);
+test('keeps the full-width Axiom screenshot available when the runtime is unavailable', async ({
+  page
+}) => {
+  await page.route(
+    (url) => url.pathname === '/embed',
+    (route) => route.abort()
+  );
+  await page.goto('/projects/axiom/');
+  const section = page.getByRole('region', { name: 'Explore the interface' });
+  const fallback = section.getByRole('img', {
+    name: 'Axiom workspace with a quadratic expression linked to its graph'
+  });
+  await fallback.scrollIntoViewIfNeeded();
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveCSS('object-position', '50% 50%');
+  await expect(page.getByTitle('Axiom Math Studio interactive parabola')).toHaveAttribute(
+    'aria-hidden',
+    'true'
+  );
 });
 
 test('screenshot links open full-size images after hydration', async ({ page }) => {

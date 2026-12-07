@@ -83,11 +83,11 @@
   </div>
 {/snippet}
 
-{#if linked && project.slug === 'axiom'}
+{#if linked && project.slug === 'axiom' && media}
   <div class="project-visual framed">
     <div class="screen-frame">
       {@render screenTop()}
-      <AxiomPreview href={`/projects/${project.slug}/`} />
+      <AxiomPreview image={media} />
     </div>
   </div>
 {:else if linked}
