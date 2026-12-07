@@ -8,9 +8,10 @@
 
   const openingEquation = 'y = x² − 4x + 3';
   const closingEquation = 'y = −x² + 4x − 1';
-  const holdTime = 650;
-  const transitionTime = 1250;
-  const halfCycle = holdTime + transitionTime;
+  const transitionTime = 1900;
+  const flapTime = 2 * transitionTime;
+  const flapsPerLoop = 3;
+  const loopTime = flapsPerLoop * flapTime;
 
   let canvas: HTMLAnchorElement;
   let elapsed = 0;
@@ -60,12 +61,13 @@
     let previousTime: number | undefined;
 
     function draw(now: number) {
-      elapsed = (elapsed + now - (previousTime ?? now)) % (2 * halfCycle);
+      elapsed = (elapsed + now - (previousTime ?? now)) % loopTime;
       previousTime = now;
 
-      const progress = Math.max(0, ((elapsed % halfCycle) - holdTime) / transitionTime);
+      const flapPosition = elapsed % flapTime;
+      const progress = (flapPosition % transitionTime) / transitionTime;
       const eased = progress * progress * (3 - 2 * progress);
-      blend = elapsed < halfCycle ? eased : 1 - eased;
+      blend = flapPosition < transitionTime ? eased : 1 - eased;
       frame = requestAnimationFrame(draw);
     }
 

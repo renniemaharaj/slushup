@@ -81,9 +81,11 @@ test('Axiom preview loops between both quadratics and can be paused', async ({ p
 
   await preview.scrollIntoViewIfNeeded();
   await expect(preview).toHaveAttribute('href', '/projects/axiom/');
-  await expect(vertex).toHaveAttribute('cy', '152');
+  const vertexHeight = async () => Number(await vertex.getAttribute('cy'));
+  const sampleMotion = { intervals: [50] };
+  await expect.poll(vertexHeight, sampleMotion).toBeGreaterThan(149);
   await expect(equation).toHaveText('y = x² − 4x + 3');
-  await expect(vertex).toHaveAttribute('cy', '72');
+  await expect.poll(vertexHeight, sampleMotion).toBeLessThan(75);
   await expect(equation).toHaveText('y = −x² + 4x − 1');
 
   await page.getByRole('button', { name: 'Pause animation' }).click();
@@ -92,7 +94,7 @@ test('Axiom preview loops between both quadratics and can be paused', async ({ p
   await expect(vertex).toHaveAttribute('cy', pausedHeight!);
 
   await page.getByRole('button', { name: 'Play animation' }).click();
-  await expect(vertex).toHaveAttribute('cy', '152');
+  await expect.poll(vertexHeight, sampleMotion).toBeGreaterThan(149);
   await expect(equation).toHaveText('y = x² − 4x + 3');
 });
 
