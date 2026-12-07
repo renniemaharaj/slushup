@@ -72,7 +72,7 @@ test('services remain keyboard operable and repository filters update the galler
   await expect(page.locator('.repository-grid > a')).toHaveCount(6);
 });
 
-test('Axiom preview loops between both quadratics and can be paused', async ({ page }) => {
+test('Axiom preview eases through two flaps per loop and can be paused', async ({ page }) => {
   await page.clock.install();
   await page.goto('/#work');
   const preview = page.getByRole('link', { name: 'Explore Axiom Math Studio case study' });
@@ -81,10 +81,31 @@ test('Axiom preview loops between both quadratics and can be paused', async ({ p
 
   await preview.scrollIntoViewIfNeeded();
   await expect(preview).toHaveAttribute('href', '/projects/axiom/');
-  await expect(vertex).toHaveAttribute('cy', '152');
   await expect(equation).toHaveText('y = x² − 4x + 3');
-  await expect(vertex).toHaveAttribute('cy', '72');
   await expect(equation).toHaveText('y = −x² + 4x − 1');
+
+  const observations = await vertex.evaluateHandle((marker) => {
+    const heights: number[] = [];
+    const start = performance.now();
+
+    function sample(now: number) {
+      heights.push(Number(marker.getAttribute('cy')));
+      if (now - start < 3800) {
+        requestAnimationFrame(sample);
+      }
+    }
+
+    requestAnimationFrame(sample);
+    return heights;
+  });
+  await page.clock.runFor(3850);
+  const heights = await observations.jsonValue();
+  const endpoints = heights
+    .filter((height) => height === 72 || height === 152)
+    .filter((height, index, values) => height !== values[index - 1]);
+  expect(endpoints.filter((height) => height === 72).length).toBeGreaterThanOrEqual(2);
+  expect(endpoints.filter((height) => height === 152).length).toBeGreaterThanOrEqual(2);
+  expect(new Set(heights.filter((height) => height > 72 && height < 152)).size).toBeGreaterThan(30);
 
   await page.getByRole('button', { name: 'Pause animation' }).click();
   const pausedHeight = await vertex.getAttribute('cy');
@@ -92,8 +113,7 @@ test('Axiom preview loops between both quadratics and can be paused', async ({ p
   await expect(vertex).toHaveAttribute('cy', pausedHeight!);
 
   await page.getByRole('button', { name: 'Play animation' }).click();
-  await expect(vertex).toHaveAttribute('cy', '152');
-  await expect(equation).toHaveText('y = x² − 4x + 3');
+  await expect.poll(() => vertex.getAttribute('cy')).not.toBe(pausedHeight);
 });
 
 test('Axiom preview stays still with reduced motion', async ({ page }) => {
