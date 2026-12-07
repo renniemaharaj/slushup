@@ -64,7 +64,9 @@
         {#if !project.repositoryRole}
           <span>{project.status}</span>
         {/if}
-        <span>{project.license} license</span>
+        {#if project.license}
+          <span>{project.license} license</span>
+        {/if}
       </div>
     </div>
     {#if project.media.length}
@@ -80,6 +82,9 @@
         <ul class="tags">
           {#each project.technologies as technology}<li>{technology}</li>{/each}
         </ul>
+        {#if project.liveUrl}
+          <Button href={project.liveUrl}>Open live app</Button>
+        {/if}
         <Button href={source} leading={Github} variant="outline">View source</Button><a
           class="text-link"
           href="/credits/"

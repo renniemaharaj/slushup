@@ -3,8 +3,17 @@
   import { fly } from 'svelte/transition';
   import { campaignGoal, campaignSpotsRemaining } from '#lib/content/campaign-progress.ts';
 
+  let {
+    goal = campaignGoal,
+    remaining = campaignSpotsRemaining
+  }: {
+    goal?: number;
+    remaining?: number;
+  } = $props();
+
   let element: HTMLSpanElement;
-  let displayed = $state(campaignSpotsRemaining);
+  let animated = $state<number>();
+  const displayed = $derived(animated ?? remaining);
   let reducedMotion = $state(true);
 
   onMount(() => {
@@ -15,7 +24,7 @@
 
     function finish() {
       cancelAnimationFrame(frame);
-      displayed = campaignSpotsRemaining;
+      animated = undefined;
     }
 
     function updateMotion() {
@@ -37,10 +46,12 @@
       function countDown(now: number) {
         const progress = Math.min(1, Math.max(0, (now - start - 300) / 900));
         const eased = 1 - (1 - progress) ** 3;
-        displayed = Math.round(campaignGoal - (campaignGoal - campaignSpotsRemaining) * eased);
+        animated = Math.round(goal - (goal - remaining) * eased);
 
         if (progress < 1) {
           frame = requestAnimationFrame(countDown);
+        } else {
+          finish();
         }
       }
 
@@ -48,7 +59,7 @@
     });
 
     if (!reducedMotion) {
-      displayed = campaignGoal;
+      animated = goal;
       observer.observe(element);
     }
 
@@ -63,7 +74,7 @@
 </script>
 
 <span bind:this={element} class="remaining-spots" data-value={displayed}>
-  <span class="sr-only">{campaignSpotsRemaining.toLocaleString('en-TT')}</span>
+  <span class="sr-only">{remaining.toLocaleString('en-TT')}</span>
   <span class="digits" aria-hidden="true">
     {#key displayed}
       <span

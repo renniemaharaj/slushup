@@ -86,3 +86,60 @@ test('map tile failure keeps the business list usable and can be retried', async
   await expect(progress.getByRole('status')).toHaveCount(0);
   await expect(progress.locator('.leaflet-tile-loaded').first()).toBeVisible();
 });
+
+test('live capacity and an approved business appear alongside the existing directory', async ({
+  page
+}) => {
+  await page.route('**/api/light-up-trinidad/programme', (route) =>
+    route.fulfill({
+      json: {
+        programme: {
+          capacity: 20,
+          occupied: 10,
+          remaining: 10,
+          completed: 2,
+          accepted: 3,
+          awaiting: 5,
+          open: false,
+          availability: 'suspended'
+        },
+        announcement: 'Intake will reopen soon.',
+        businesses: [
+          {
+            id: 'approved-business',
+            name: 'Example Books',
+            village: 'Scarborough',
+            website: 'https://example.com/',
+            description: '',
+            latitude: 11.182,
+            longitude: -60.737,
+            exact: false
+          }
+        ]
+      }
+    })
+  );
+  await page.route('https://tile.openstreetmap.org/**', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'
+    })
+  );
+
+  await page.goto('/light-up-trinidad/');
+  const capacity = page.getByRole('region', { name: 'Programme capacity' });
+  await expect(capacity.getByText('10 / 20')).toBeVisible();
+  await expect(capacity.getByText('Applications suspended')).toBeVisible();
+  await expect(capacity.locator('.bar .completed')).toHaveAttribute('style', 'width: 10%;');
+  await expect(capacity.locator('.bar .remaining')).toHaveAttribute('style', 'width: 50%;');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '2');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('max', '20');
+  await expect(page.getByRole('heading', { name: 'Slush Up' })).toBeVisible();
+
+  const business = page
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('heading', { name: 'Example Books' }) });
+  await business.scrollIntoViewIfNeeded();
+  await business.getByRole('button', { name: 'Show on map' }).click();
+  await expect(page.locator('.leaflet-popup')).toContainText('Scarborough (approximate location)');
+});

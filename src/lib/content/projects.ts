@@ -25,8 +25,9 @@ export interface Project {
   highlights: string[];
   considerations: string;
   repo: string;
+  liveUrl?: string;
   status: string;
-  license: string;
+  license?: string;
   ownership: string;
   repositoryRole?: string;
   upstreamMaintainer?: string;

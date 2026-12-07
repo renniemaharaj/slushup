@@ -2,9 +2,13 @@
   import { ArrowUpRight, Check } from '@lucide/svelte';
   import { applicationPath, promotion } from '#lib/content/promotion.ts';
   import CampaignProgress from './CampaignProgress.svelte';
+  import { campaignGoal } from '#lib/content/campaign-progress.ts';
+  import type { ProgrammeCapacity } from '#lib/application/programme.ts';
   import RemainingSpots from './RemainingSpots.svelte';
 
   let { standalone = false }: { standalone?: boolean } = $props();
+  let programme = $state<ProgrammeCapacity>();
+  const goal = $derived(programme?.capacity ?? campaignGoal);
   const heading = $derived(standalone ? 'h1' : 'h2');
   const sectionHeading = $derived(standalone ? 'h2' : 'h3');
   const itemHeading = $derived(standalone ? 'h3' : 'h4');
@@ -34,13 +38,21 @@
         </p>
       </div>
       <div class="campaign-offer">
-        <p class="places"><strong><RemainingSpots /></strong> websites left to reach our goal.</p>
+        <p class="places">
+          <strong
+            ><RemainingSpots
+              {goal}
+              remaining={programme ? programme.capacity - programme.completed : undefined}
+            /></strong
+          > websites left to reach our goal.
+        </p>
         <p>
           We’re helping new and emerging businesses across Trinidad and Tobago get online with
           practical advice and a professional website.
         </p>
         <p class="cost">
-          Up to 1,000 qualifying businesses receive free website development through 2028.
+          Up to {goal.toLocaleString('en-TT')} qualifying businesses receive free website development
+          through 2028.
         </p>
         <a class="apply-link" href={applicationPath}>
           Apply for a spot <ArrowUpRight size={20} aria-hidden="true" />
@@ -49,7 +61,7 @@
       </div>
     </div>
 
-    <CampaignProgress {standalone} />
+    <CampaignProgress {standalone} onProgramme={(result) => (programme = result?.programme)} />
 
     <div class="campaign-details">
       <div>

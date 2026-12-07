@@ -1,12 +1,37 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+const capacity = {
+  capacity: 1000,
+  occupied: 1,
+  remaining: 999,
+  completed: 1,
+  accepted: 0,
+  awaiting: 0
+};
+
 for (const width of [390, 768, 1440]) {
   test(`programme and portal fit a ${width}px viewport`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('**/api/light-up-trinidad/intake', (route) =>
-      route.fulfill({ json: { open: true, announcement: '', siteKey: 'test' } })
+      route.fulfill({
+        json: {
+          open: true,
+          announcement: '',
+          siteKey: 'test',
+          programme: { ...capacity, open: true, availability: 'open' }
+        }
+      })
+    );
+    await page.route('**/api/light-up-trinidad/programme', (route) =>
+      route.fulfill({
+        json: {
+          programme: { ...capacity, open: true, availability: 'open' },
+          announcement: '',
+          businesses: []
+        }
+      })
     );
     await page.route('https://challenges.cloudflare.com/turnstile/**', (route) =>
       route.fulfill({
@@ -94,8 +119,14 @@ for (const width of [390, 768, 1440]) {
 test('campaign wheel smoothing follows the desktop motion preference', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.route('**/api/light-up-trinidad/intake', (route) =>
-    route.fulfill({ json: { open: false, announcement: '', siteKey: 'test' } })
+  await page.route('**/api/light-up-trinidad/programme', (route) =>
+    route.fulfill({
+      json: {
+        programme: { ...capacity, open: false, availability: 'suspended' },
+        announcement: '',
+        businesses: []
+      }
+    })
   );
 
   await page.goto('/light-up-trinidad/');

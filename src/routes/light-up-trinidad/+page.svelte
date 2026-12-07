@@ -18,7 +18,8 @@
   import CampaignProgress from '#lib/components/CampaignProgress.svelte';
   import CampaignShare from '#lib/components/CampaignShare.svelte';
   import SEO from '#lib/components/SEO.svelte';
-  import { fetchIntake, type Intake } from '#lib/application/intake.ts';
+  import { trackingPath, type ProgrammeCapacity } from '#lib/application/programme.ts';
+  import { campaignGoal } from '#lib/content/campaign-progress.ts';
   import { profile } from '#lib/content/profile.ts';
   import { applicationPath, programmeDocuments, promotion } from '#lib/content/promotion.ts';
 
@@ -128,7 +129,8 @@
     }
   ];
 
-  let intake = $state<Intake>();
+  let programme = $state<ProgrammeCapacity>();
+  let announcement = $state('');
   let unavailable = $state(false);
 
   onMount(() => {
@@ -139,31 +141,28 @@
     }
 
     followLegacyLink();
-    if (window.location.hash !== '#application') {
-      void fetchIntake().then(
-        (settings) => (intake = settings),
-        () => (unavailable = true)
-      );
-    }
-
     window.addEventListener('hashchange', followLegacyLink);
     return () => window.removeEventListener('hashchange', followLegacyLink);
   });
 
-  const intakeLabel = $derived(
-    intake
-      ? intake.open
-        ? 'Applications are open'
-        : 'Intake temporarily closed'
-      : unavailable
-        ? 'Intake status unavailable'
-        : 'Check current intake on the application page'
-  );
+  const intakeLabel = $derived.by(() => {
+    if (programme) {
+      if (programme.availability === 'full') {
+        return 'Applications closed · programme full';
+      }
+
+      return programme.open ? 'Applications are open' : 'Intake temporarily closed';
+    }
+
+    return unavailable
+      ? 'Intake status unavailable'
+      : 'Check current intake on the application page';
+  });
 </script>
 
 <SEO
   title="Light Up Trinidad 2028 | TheWriterCo"
-  description="Professional websites for up to 1,000 qualifying businesses in Trinidad and Tobago through 2028. Explore the programme, check intake and refer a business."
+  description="Professional websites for qualifying businesses in Trinidad and Tobago through 2028. Explore the programme, check intake and refer a business."
   name="Light Up Trinidad 2028"
   shareImage={{
     src: '/campaign/trinidad-social.jpg',
@@ -177,31 +176,31 @@
       <p class="eyebrow">Business website initiative</p>
       <h1 id="promotion-title">Light Up <span>Trinidad <em>2028</em></span></h1>
       <p class="hero-lead">
-        Professional websites for up to 1,000 qualifying businesses in Trinidad and Tobago through
-        2028.
+        Professional websites for up to {(programme?.capacity ?? campaignGoal).toLocaleString(
+          'en-TT'
+        )} qualifying businesses in Trinidad and Tobago through 2028.
       </p>
       <p>Give your business a place online to show what you do and help customers find you.</p>
       <div class="actions">
         <a class="campaign-button" href={applicationPath}>
-          {intake?.open === false ? 'View application portal' : 'Apply now'}
+          {programme?.open === false ? 'View application portal' : 'Apply now'}
           <ArrowUpRight class="campaign-icon" aria-hidden="true" />
         </a>
         <CampaignShare />
       </div>
       <p class="intake-label" role="status">
-        <span class:open={intake?.open} aria-hidden="true"></span>{intakeLabel}
+        <span class:open={programme?.open} aria-hidden="true"></span>{intakeLabel}
       </p>
     </div>
-    <picture class="hero-art">
-      <source media="(max-width: 740px)" srcset="/campaign/trinidad-coast-small.webp" />
+    <div class="hero-art">
       <img
-        src="/campaign/trinidad-coast.webp"
-        width="1250"
-        height="833"
-        alt=""
+        src="/campaign/light-up-trinidad-flyer.webp"
+        width="1024"
+        height="1536"
+        alt="Light Up Trinidad 2028 flyer. From November 2026 to December 2028, qualifying businesses can receive a free technology consultation, a frontend website, and Cloudflare Pages deployment."
         fetchpriority="high"
       />
-    </picture>
+    </div>
   </section>
 
   <nav class="container jump-links" aria-label="Programme sections">
@@ -211,10 +210,18 @@
     <a href="#programme">How it works</a>
     <a href="#eligibility">Eligibility</a>
     <a href="#programme-terms">Programme terms and FAQ</a>
+    <a href={trackingPath}>Track an application</a>
   </nav>
 
   <div class="container section-space" id="businesses">
-    <CampaignProgress standalone />
+    <CampaignProgress
+      standalone
+      onProgramme={(result) => {
+        programme = result?.programme;
+        announcement = result?.announcement ?? '';
+        unavailable = !result;
+      }}
+    />
   </div>
 
   <div class="container editorial-pair section-space">
@@ -362,12 +369,12 @@
       </div>
       <div class="closing-actions">
         <p class="intake-label" role="status">
-          <span class:open={intake?.open} aria-hidden="true"></span>{intakeLabel}
+          <span class:open={programme?.open} aria-hidden="true"></span>{intakeLabel}
         </p>
-        {#if intake?.announcement}<p>{intake.announcement}</p>{/if}
+        {#if announcement}<p>{announcement}</p>{/if}
         <div class="actions">
           <a href={applicationPath} class="campaign-button">
-            {intake?.open === false ? 'View application portal' : 'Apply now'}
+            {programme?.open === false ? 'View application portal' : 'Apply now'}
             <ArrowUpRight class="campaign-icon" aria-hidden="true" />
           </a>
           <CampaignShare />
@@ -422,24 +429,15 @@
   }
 
   .hero-art {
-    position: relative;
-    display: block;
-    align-self: stretch;
-    min-width: 0;
-    min-height: clamp(20rem, 34vw, 29rem);
-    overflow: hidden;
-    border-radius: 48% 48% var(--campaign-radius) var(--campaign-radius) / 32% 32%
-      var(--campaign-radius) var(--campaign-radius);
-    background: var(--campaign-panel);
+    width: min(100%, 24rem);
+    justify-self: center;
   }
 
   .hero-art img {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 58% center;
+    height: auto;
+    border-radius: var(--campaign-radius);
   }
 
   .intake-label {
@@ -729,10 +727,6 @@
 
     .hero h1 {
       font-size: clamp(2.35rem, 10vw, 4.4rem);
-    }
-
-    .hero-art {
-      min-height: clamp(15rem, 65vw, 24rem);
     }
 
     .academic figure {

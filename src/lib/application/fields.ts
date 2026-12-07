@@ -1,4 +1,4 @@
-export const acknowledgementVersion = '2026-12-03-referrals';
+export const acknowledgementVersion = '2026-12-04-drafts';
 export const applicationAction = 'light_up_trinidad_application';
 export const defaultApplicationApiOrigin = 'https://light-up-trinidad-intake.thewriterco.pages.dev';
 export const applicationApi = '/api/light-up-trinidad';
@@ -34,5 +34,8 @@ export const applicationFields = [
 export const formFields: readonly ApplicationField[] = applicationFields;
 export type ApplicationFieldKey = (typeof applicationFields)[number]['key'];
 export type FormErrors = Partial<
-  Record<ApplicationFieldKey | 'acknowledgement' | 'referralSourceId' | 'referralOther', string>
+  Record<
+    ApplicationFieldKey | 'acknowledgement' | 'referralSourceId' | 'referralOther' | 'coordinates',
+    string
+  >
 >;

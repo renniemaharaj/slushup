@@ -412,5 +412,48 @@
     "related": "aircon",
     "repositoryRole": "Open-Source Collaborator & Maintainer",
     "upstreamMaintainer": "ystyle"
+  },
+  {
+    "slug": "axiom",
+    "name": "Axiom Math Studio",
+    "category": "Interactive math & visualization",
+    "group": "Applications",
+    "summary": "Explore algebra and geometry on an interactive canvas.",
+    "overview": "A browser-based math workspace for linking equations to graphs, arranging geometric objects, and replaying algebraic transformations.",
+    "problem": "Keep the equation, its graph, and the steps used to transform it visible in the same workspace.",
+    "architecture": "Svelte and Svelte Flow render the canvas and its connections. A TypeScript expression engine parses notation, applies symbolic rewrites, and drives linked visuals and timeline playback.",
+    "technologies": ["Svelte", "TypeScript", "Svelte Flow", "Vite"],
+    "highlights": [
+      "Bind a graph to an expression so the plot updates when the equation changes.",
+      "Apply operations such as simplification, expansion, and factoring, then replay each step on the timeline.",
+      "Save workspaces in the browser and export or reopen them as JSON files."
+    ],
+    "considerations": "The app runs in the browser. Workspace data is stored on the current device, and JSON export makes it portable.",
+    "repo": "renniemaharaj/axiom",
+    "liveUrl": "https://axiom.thewriterco.com/",
+    "status": "Live web app",
+    "ownership": "Personal project",
+    "flow": ["Typed expression", "Symbolic transformation", "Graph and timeline"],
+    "media": [
+      {
+        "src": "/projects/axiom-workspace.webp",
+        "thumbnail": "/projects/axiom-workspace-small.webp",
+        "width": 1440,
+        "height": 693,
+        "label": "Algebra workspace",
+        "alt": "Axiom workspace with a quadratic expression linked to its graph",
+        "caption": "A quadratic expression and its coordinate plane share the canvas with the inspector and timeline.",
+        "cover": true
+      }
+    ],
+    "logo": "/projects/axiom.svg",
+    "docs": [],
+    "accent": "stone",
+    "seo": {
+      "title": "Axiom Math Studio",
+      "description": "Rennie Maharaj’s browser-based workspace for exploring algebra and geometry with linked graphs and animated transformations.",
+      "imageAlt": "Axiom workspace with a quadratic expression linked to its graph"
+    },
+    "related": "chronicle"
   }
 ]

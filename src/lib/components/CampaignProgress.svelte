@@ -4,12 +4,20 @@
   import {
     campaignBusinesses,
     campaignGoal,
-    campaignSpotsRemaining,
     campaignSpotsTaken
   } from '#lib/content/campaign-progress.ts';
+  import ProgrammeCapacity from './ProgrammeCapacity.svelte';
+  import { fetchProgramme } from '#lib/application/intake.ts';
+  import type { ProgrammeCapacity as Capacity } from '#lib/application/programme.ts';
   import type { CampaignMap } from '#lib/maps/campaign.ts';
 
-  let { standalone = false }: { standalone?: boolean } = $props();
+  let {
+    standalone = false,
+    onProgramme
+  }: {
+    standalone?: boolean;
+    onProgramme?: (result?: { programme: Capacity; announcement: string }) => void;
+  } = $props();
   const heading = $derived(standalone ? 'h2' : 'h3');
   const businessHeading = $derived(standalone ? 'h3' : 'h4');
 
@@ -21,9 +29,15 @@
   let selectedBusiness = $state('');
   let search = $state('');
   let directoryPage = $state(0);
+  let businesses = $state(campaignBusinesses);
+  let programme = $state<Capacity>();
+  let programmeUnavailable = $state(false);
+  const completed = $derived(programme?.completed ?? campaignSpotsTaken);
+  const goal = $derived(programme?.capacity ?? campaignGoal);
+  const untilGoal = $derived(goal - completed);
   const pageSize = 10;
   const matches = $derived(
-    campaignBusinesses.filter((business) =>
+    businesses.filter((business) =>
       `${business.name} ${business.village} ${business.description}`
         .toLocaleLowerCase('en-TT')
         .includes(search.trim().toLocaleLowerCase('en-TT'))
@@ -33,11 +47,31 @@
     standalone ? matches.slice(directoryPage * pageSize, (directoryPage + 1) * pageSize) : matches
   );
 
-  const percentage = (campaignSpotsTaken / campaignGoal) * 100;
+  const percentage = $derived((completed / goal) * 100);
+
+  $effect(() => {
+    controller?.setBusinesses(businesses);
+  });
 
   onMount(() => {
     let disposed = false;
     let loading = false;
+    const abort = new AbortController();
+
+    void fetchProgramme(AbortSignal.any([abort.signal, AbortSignal.timeout(8000)]))
+      .then((result) => {
+        if (!disposed) {
+          programme = result.programme;
+          businesses = [...campaignBusinesses, ...result.businesses];
+          onProgramme?.(result);
+        }
+      })
+      .catch(() => {
+        if (!disposed) {
+          programmeUnavailable = true;
+          onProgramme?.();
+        }
+      });
 
     async function loadMap() {
       if (loading || controller || disposed) {
@@ -90,6 +124,7 @@
 
     return () => {
       disposed = true;
+      abort.abort();
       observer.disconnect();
       controller?.destroy();
     };
@@ -106,25 +141,29 @@
     <div class="progress-count">
       {#if standalone}
         <label for="campaign-progress">
-          <strong>{campaignSpotsTaken.toLocaleString('en-TT')}</strong>
-          {campaignSpotsTaken === 1 ? 'business' : 'businesses'} online
+          <strong>{completed.toLocaleString('en-TT')}</strong>
+          {completed === 1 ? 'business' : 'businesses'} online
         </label>
-        <p class="progress-goal">Programme goal: {campaignGoal.toLocaleString('en-TT')} websites</p>
+        <p class="progress-goal">Programme goal: {goal.toLocaleString('en-TT')} websites</p>
       {:else}
         <p>
-          <strong>{campaignSpotsTaken}</strong> of {campaignGoal.toLocaleString('en-TT')} websites online
+          <strong>{completed}</strong> of {goal.toLocaleString('en-TT')} websites online
         </p>
         <label for="campaign-progress">
-          {campaignSpotsRemaining.toLocaleString('en-TT')} to reach our goal · {percentage.toFixed(
-            1
-          )}% complete
+          {untilGoal.toLocaleString('en-TT')} to reach our goal · {percentage.toFixed(1)}% complete
         </label>
       {/if}
-      <progress id="campaign-progress" value={campaignSpotsTaken} max={campaignGoal}>
-        {campaignSpotsTaken} of {campaignGoal} spots taken
+      <progress id="campaign-progress" value={completed} max={goal}>
+        {completed} of {goal} websites online
       </progress>
     </div>
   </div>
+
+  {#if standalone}
+    <div class="capacity-summary">
+      <ProgrammeCapacity heading="h3" {programme} unavailable={programmeUnavailable} />
+    </div>
+  {/if}
 
   <div class="directory-layout">
     <div class="map-panel">
@@ -159,7 +198,8 @@
 
       <div class="map-notes">
         <p id="map-instructions">
-          Drag to explore. Use + and − to zoom. Locations show village centres.
+          Drag to explore. Use + and − to zoom. Locations show community centres unless the business
+          opted to share its exact location.
         </p>
         <a href="https://www.openstreetmap.org/#map=9/10.73/-61.21">View on OpenStreetMap</a>
       </div>
@@ -173,7 +213,7 @@
     <div class="directory">
       {#if standalone}
         <h3>Business directory</h3>
-        {#if campaignBusinesses.length > pageSize}
+        {#if businesses.length > pageSize}
           <label for="business-search">Search by business or community</label>
           <input
             id="business-search"
@@ -196,7 +236,9 @@
                 <p>{business.village}</p>
               </div>
             </div>
-            <p class="business-description">{business.description}</p>
+            {#if business.description}
+              <p class="business-description">{business.description}</p>
+            {/if}
             <div class="business-actions">
               {#if controller}
                 <button
@@ -230,6 +272,10 @@
 </section>
 
 <style>
+  .capacity-summary {
+    margin-bottom: 1.5rem;
+  }
+
   .campaign-progress {
     margin-bottom: 3rem;
   }

@@ -25,13 +25,16 @@
       Rennie’s independent deployment environment.
     </p>
     <ul>
-      {#each projects as project}<li>
-          <a href={`https://github.com/${project.repo}`}>{project.name}</a> — {project.ownership}; {project.license}.
-          <a
-            href={`https://github.com/${project.repo}/blob/${project.slug === 'jvms' ? 'new' : 'main'}/LICENSE`}
-            >Repository license</a
-          >
-        </li>{/each}
+      {#each projects as project}
+        <li>
+          <a href={`https://github.com/${project.repo}`}>{project.name}</a> — {project.ownership}.
+          {#if project.license}
+            <a
+              href={`https://github.com/${project.repo}/blob/${project.slug === 'jvms' ? 'new' : 'main'}/LICENSE`}
+            >{project.license} license</a>
+          {/if}
+        </li>
+      {/each}
     </ul>
     <p>
       Windows VM has no specified repository license. News-Go and KJV Bible state MIT in their
@@ -42,6 +45,10 @@
   <section>
     <h2>Interface captures &amp; project artwork</h2>
     <ul>
+      <li>
+        The <a href="https://github.com/renniemaharaj/axiom#readme">Axiom workspace screenshot</a>
+        is an original capture of the app.
+      </li>
       <li>
         <a href="https://github.com/renniemaharaj/go-web-framework/blob/main/assets/README.md"
           >Go Web Framework screenshots</a

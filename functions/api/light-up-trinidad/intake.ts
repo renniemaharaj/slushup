@@ -10,6 +10,7 @@ export const onRequest = applicationRoute('GET', async ({ request, env }) => {
     );
   }
 
+  const { announcement, ...capacity } = settings;
   const referral = settings.open
     ? await getReferralOptions(env, new URL(request.url).searchParams.get('ref'))
     : { referralSources: [], selectedReferralId: null };
@@ -17,11 +18,12 @@ export const onRequest = applicationRoute('GET', async ({ request, env }) => {
   return json(
     {
       open: Boolean(settings.open),
-      announcement: settings.announcement,
+      announcement,
+      programme: { ...capacity, open: Boolean(capacity.open) },
       siteKey: env.TURNSTILE_SITE_KEY,
       ...referral
     },
     200,
-    'public, max-age=30'
+    'no-store'
   );
 });

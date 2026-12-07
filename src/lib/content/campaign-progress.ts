@@ -6,6 +6,7 @@ export interface CampaignBusiness {
   description: string;
   latitude: number;
   longitude: number;
+  exact?: boolean;
 }
 
 export const campaignGoal = 1000;

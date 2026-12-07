@@ -2,6 +2,7 @@ export interface Policy {
   slug: string;
   title: string;
   summary: string;
+  updated?: string;
   sections: {
     title: string;
     paragraphs: string[];
@@ -49,6 +50,7 @@ export const policies: Policy[] = [
   {
     slug: 'privacy-policy',
     title: 'Privacy Policy',
+    updated: '2026-12-04',
     summary:
       'What information this website and direct enquiries involve, and how to get in touch about it.',
     sections: [
@@ -56,7 +58,8 @@ export const policies: Policy[] = [
         title: 'Information you choose to share',
         paragraphs: [
           'If you contact me, I may receive your name, contact details, message, and any project information you provide. I use this information to respond, discuss requirements, and manage any agreed work.',
-          'General enquiries use email and phone links. The Light Up Trinidad application form has a separate privacy notice explaining how application records are handled.'
+          'General enquiries use email and phone links. The Light Up Trinidad application form has a separate privacy notice explaining how application records are handled.',
+          'If you choose to save a Light Up Trinidad draft, your contact details, business answers, map pin and form choices stay in local storage on that browser. The portal can restore the draft for 30 days after the last save and clears expired drafts when you next visit the form. Your answers are sent for processing when you choose to submit.'
         ]
       },
       {
@@ -64,7 +67,7 @@ export const policies: Policy[] = [
         paragraphs: [
           'Hosting and security providers may process technical information such as IP addresses, request times, browser details, and error logs to deliver and protect the website. Private previews may also require the hosting platform’s account and access controls.',
           'Email and hosting services may process information outside your country. Their own privacy practices also apply. External links take you to services with separate privacy policies.',
-          'The campaign map loads map tiles from OpenStreetMap when it comes into view. OpenStreetMap receives the technical information needed to serve those requests, such as your IP address. The map does not request your device location; business markers show approximate village centres.'
+          'The campaign map loads map tiles from OpenStreetMap when it comes into view. OpenStreetMap receives the technical information needed to serve those requests, such as your IP address. The application map can request device location if you choose to use it and grant permission. Published markers show community locations or exact pins approved for publication with the applicant’s consent.'
         ]
       },
       {
@@ -78,6 +81,7 @@ export const policies: Policy[] = [
         title: 'Your questions and choices',
         paragraphs: [
           'Contact me to ask about your information, request access or correction, or request deletion. Requests are handled subject to applicable law and any information that must be retained.',
+          'Use Remove saved draft in the portal or clear the site’s browser storage to delete the local copy. A successful submission also clears the saved draft. Anyone who uses the same browser profile may be able to open it.',
           'The Cookie Policy explains browser storage and possible hosting cookies. This policy may be updated as the website or services change.'
         ]
       }
@@ -149,12 +153,14 @@ export const policies: Policy[] = [
   {
     slug: 'cookie-policy',
     title: 'Cookie Policy',
+    updated: '2026-12-04',
     summary: 'A short explanation of cookies and browser storage on this website.',
     sections: [
       {
         title: 'What the website uses',
         paragraphs: [
           'The application uses local storage to remember your cookie choices and dismissed promotions on this device. These preferences do not track you across websites.',
+          'Save draft on this device stores the Light Up Trinidad form answers and business pin in local storage. The portal can restore the draft for 30 days after the last save and clears expired drafts when you next visit the form. This setting is optional and independent of analytics and marketing choices.',
           'Fonts and project images are served with the site. The campaign map requests tiles from OpenStreetMap when it comes into view. The application does not set advertising or analytics cookies, and no optional tracking services are currently configured.'
         ]
       },
@@ -169,7 +175,7 @@ export const policies: Policy[] = [
         title: 'Your controls',
         paragraphs: [
           'Use Cookie preferences in the footer to accept, reject, or change optional analytics and marketing choices. Optional integrations are disabled unless their category is allowed. There are currently no optional tracking integrations to enable.',
-          'You can inspect, block, or remove browser storage through your browser settings. Clearing storage resets saved cookie choices and promotion dismissals. If storage is unavailable, choices still apply during the current visit. Blocking necessary platform cookies may prevent access to a private preview.'
+          'You can inspect, block, or remove browser storage through your browser settings. Clearing storage removes saved application drafts and resets cookie choices and promotion dismissals. You can also use Remove saved draft in the Light Up Trinidad portal. If storage is unavailable, choices still apply during the current visit. Blocking necessary platform cookies may prevent access to a private preview.'
         ]
       }
     ]

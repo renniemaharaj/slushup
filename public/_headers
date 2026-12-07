@@ -4,7 +4,20 @@
   Content-Security-Policy: frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=()
 
 /_app/immutable/*
   Cache-Control: public, max-age=31536000, immutable
+
+/light-up-trinidad/apply/
+  Permissions-Policy: geolocation=(self)
+
+/light-up-trinidad/track/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
+/light-up-trinidad/apply/confirmation/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store

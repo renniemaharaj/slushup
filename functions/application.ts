@@ -1,3 +1,6 @@
+import { isLocalLocation } from '../src/lib/maps/location.ts';
+import { decryptTrackingToken, issueTrackingToken, sha256, trackingUrl } from './tracking-token.ts';
+import type { ProgrammeCapacity } from '../src/lib/application/programme.ts';
 import {
   acknowledgementVersion,
   applicationAction,
@@ -14,6 +17,7 @@ interface Statement {
   bind(...values: BindingValue[]): Statement;
   first<T>(): Promise<T | null>;
   all<T>(): Promise<{ results: T[] }>;
+  run(): Promise<unknown>;
 }
 
 export interface ApplicationEnv {
@@ -22,6 +26,7 @@ export interface ApplicationEnv {
   API_ORIGIN?: string;
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET?: string;
+  TRACKING_KEY?: string;
   INTAKE_RATE?: { fetch(request: Request): Promise<Response> };
 }
 
@@ -33,7 +38,8 @@ const securityHeaders = {
   'X-Frame-Options': 'DENY',
   'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'; form-action 'none'",
   'Strict-Transport-Security': 'max-age=31536000',
-  'Referrer-Policy': 'no-referrer'
+  'Referrer-Policy': 'no-referrer',
+  'X-Robots-Tag': 'noindex, nofollow'
 };
 
 export function json(body: object, status = 200, cache = 'no-store', headers = {}) {
@@ -47,7 +53,8 @@ type ApiContext = { request: Request; env: ApplicationEnv };
 
 export function applicationRoute(
   method: 'GET' | 'POST',
-  handle: (context: ApiContext) => Promise<Response>
+  handle: (context: ApiContext) => Promise<Response>,
+  rateGroup = method === 'POST' ? 'applications' : 'intake'
 ) {
   return async (context: ApiContext) => {
     const { request, env } = context;
@@ -91,9 +98,8 @@ export function applicationRoute(
           throw new Error('Rate limiter unavailable');
         }
 
-        const path = method === 'POST' ? 'applications' : 'intake';
         const limit = await env.INTAKE_RATE.fetch(
-          new Request(`https://intake-rate/${path}`, {
+          new Request(`https://intake-rate/${rateGroup}`, {
             method: 'POST',
             headers: { 'X-Client-IP': ip },
             signal: AbortSignal.timeout(3000)
@@ -136,9 +142,9 @@ export async function getIntake(env: ApplicationEnv) {
   }
 
   return env.APPLICATIONS.prepare(
-    `SELECT is_open AND (submission_limit IS NULL OR received < submission_limit) AS open,
-            announcement FROM intake_settings WHERE id = 1`
-  ).first<{ open: number; announcement: string }>();
+    `SELECT capacity, occupied, remaining, completed, accepted, awaiting, open, availability, announcement
+     FROM programme_capacity`
+  ).first<ProgrammeCapacity & { announcement: string }>();
 }
 
 export async function getReferralOptions(env: ApplicationEnv, rawCode: string | null) {
@@ -208,7 +214,10 @@ const acceptedKeys = new Set([
   'requestId',
   'token',
   'referralSourceId',
-  'referralOther'
+  'referralOther',
+  'latitude',
+  'longitude',
+  'shareExact'
 ]);
 
 export function validatePayload(payload: unknown) {
@@ -269,6 +278,13 @@ export function validatePayload(payload: unknown) {
       'Confirm that you have read the programme terms and privacy notice. Reload if those terms have changed.';
   }
 
+  if (!isLocalLocation(raw.latitude, raw.longitude)) {
+    errors.coordinates = 'Select a business location on land in Trinidad and Tobago.';
+  }
+  if (raw.shareExact !== undefined && typeof raw.shareExact !== 'boolean') {
+    errors.coordinates = 'Choose a valid location privacy option.';
+  }
+
   const submittedSource = raw.referralSourceId;
   const hasReferral = submittedSource != null && submittedSource !== '';
   let referralSourceId = 0;
@@ -301,6 +317,9 @@ export function validatePayload(payload: unknown) {
     requestId,
     token,
     academicInterest: raw.academicInterest === true,
+    latitude: raw.latitude as number,
+    longitude: raw.longitude as number,
+    shareExact: raw.shareExact === true,
     referralSourceId: hasReferral ? referralSourceId : null,
     referralOther
   };
@@ -310,7 +329,8 @@ export async function verifyTurnstile(secret: string, token: string, hostname: s
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     body: new URLSearchParams({ secret, response: token }),
-    redirect: 'error',
+    // Workers supports manual redirects. Reject them below without forwarding the secret.
+    redirect: 'manual',
     signal: AbortSignal.timeout(5000)
   });
 
@@ -338,9 +358,9 @@ export async function saveApplication(
     .toLowerCase()
     .replace(/\s+/g, ' ');
   const identity = JSON.stringify([data.fields.email.toLowerCase(), normalizedBusiness]);
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(identity));
-  const businessKey = new Uint8Array(digest).toHex();
+  const businessKey = await sha256(identity);
   const reference = `LUT28-${crypto.randomUUID().replaceAll('-', '').toUpperCase()}`;
+  const { token, hash, cipher } = await issueTrackingToken(env.TRACKING_KEY, reference);
 
   // The intake gate, uniqueness checks and history trigger share one SQLite statement.
   const saved = await db
@@ -349,11 +369,11 @@ export async function saveApplication(
     INSERT INTO applications (
       reference, request_id, business_key, applicant_name, business_name, email, telephone,
       location, industry, description, website, social, requirements, referral,
-      academic_interest, acknowledgement_version, referral_source_id, referral_other
+      academic_interest, acknowledgement_version, referral_source_id, referral_other,
+      latitude, longitude, share_exact, tracking_hash, tracking_cipher
     )
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, choice.source_id, choice.details
-    FROM intake_settings CROSS JOIN choice WHERE id = 1 AND is_open = 1
-      AND (submission_limit IS NULL OR received < submission_limit)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, choice.source_id, choice.details, ?, ?, ?, ?, ?
+    FROM programme_capacity CROSS JOIN choice WHERE open = 1
       AND ((choice.source_id IS NULL AND choice.details = '') OR EXISTS (
         SELECT 1 FROM referral_sources WHERE id = choice.source_id AND enabled = 1
         AND (choice.details = '' OR allows_details = 1)
@@ -368,41 +388,87 @@ export async function saveApplication(
       businessKey,
       ...applicationFields.map(({ key }) => data.fields[key]),
       Number(data.academicInterest),
-      acknowledgementVersion
+      acknowledgementVersion,
+      data.latitude,
+      data.longitude,
+      Number(data.shareExact),
+      hash,
+      cipher
     )
     .first<{ reference: string }>();
 
   if (saved) {
-    return json(saved, 201);
+    return json({ ...saved, trackingUrl: trackingUrl(env.APPLICATION_ORIGIN!, token) }, 201);
   }
 
   const prior = await db
     .prepare(
       `SELECT
-      (SELECT reference FROM applications WHERE request_id = ? AND business_key = ?) AS reference,
-      is_open AND (submission_limit IS NULL OR received < submission_limit) AS open,
+      prior.reference, prior.tracking_cipher, prior.tracking_revoked, prior.tracking_revision,
+      EXISTS (SELECT 1 FROM applications WHERE business_key = ?) AS duplicate,
+      open, capacity, occupied, remaining, completed, accepted, awaiting, availability,
       ((? IS NULL AND ? = '') OR EXISTS (
         SELECT 1 FROM referral_sources WHERE id = ? AND enabled = 1
         AND (? = '' OR allows_details = 1)
       )) AS valid_referral
-      FROM intake_settings WHERE id = 1`
+      FROM programme_capacity
+      LEFT JOIN applications AS prior ON prior.request_id = ? AND prior.business_key = ?`
     )
     .bind(
-      data.requestId,
       businessKey,
       data.referralSourceId,
       data.referralOther,
       data.referralSourceId,
-      data.referralOther
+      data.referralOther,
+      data.requestId,
+      businessKey
     )
-    .first<{ reference: string | null; open: number; valid_referral: number }>();
+    .first<
+      ProgrammeCapacity & {
+        reference: string | null;
+        tracking_cipher: string | null;
+        tracking_revoked: number;
+        tracking_revision: number;
+        duplicate: number;
+        valid_referral: number;
+      }
+    >();
 
   if (prior?.reference) {
-    return json({ reference: prior.reference });
+    const priorToken =
+      prior.tracking_cipher && !prior.tracking_revoked && !prior.tracking_revision
+        ? await decryptTrackingToken(env.TRACKING_KEY, prior.reference, prior.tracking_cipher)
+        : null;
+    return json({
+      reference: prior.reference,
+      trackingUrl: priorToken ? trackingUrl(env.APPLICATION_ORIGIN!, priorToken) : null
+    });
   }
   if (!prior?.open) {
+    let programme: ProgrammeCapacity | undefined;
+    if (prior) {
+      const { capacity, occupied, remaining, completed, accepted, awaiting, availability } = prior;
+      programme = {
+        capacity,
+        occupied,
+        remaining,
+        completed,
+        accepted,
+        awaiting,
+        availability,
+        open: false
+      };
+    }
+    const full = programme?.availability === 'full';
     return json(
-      { message: 'Applications are currently closed. Please check back later.', closed: true },
+      {
+        code: full ? 'capacity_full' : 'intake_paused',
+        message: full
+          ? 'The programme is full. Your application was not submitted. Please try again when a place becomes available.'
+          : 'Intake is temporarily paused. Your application was not submitted. Please try again when applications reopen.',
+        closed: true,
+        programme
+      },
       409
     );
   }
@@ -417,11 +483,15 @@ export async function saveApplication(
     );
   }
 
-  return json(
-    {
-      message:
-        'An application could not be created. If you have already applied for this business, use your original reference when contacting us.'
-    },
-    409
-  );
+  if (prior.duplicate) {
+    return json(
+      {
+        message:
+          'An application already exists for this email address and business name together. Use your original reference when contacting us.'
+      },
+      409
+    );
+  }
+
+  return json({ message: 'Reload the application page and try again.' }, 409);
 }

@@ -150,9 +150,25 @@
         <p>
           Cloudflare hosts the private application database and processes technical information for
           the Turnstile security check. Its processing can take place outside Trinidad and Tobago.
-          We restrict application access to authorised programme administrators and retain records
-          for as long as needed to administer the programme and meet applicable record-keeping
-          obligations.
+          Resend processes the email address and receipt for confirmation and tracking-link
+          recovery. We restrict application access to authorised programme administrators and retain
+          records for as long as needed to administer the programme and meet applicable
+          record-keeping obligations.
+        </p>
+        <p>
+          Your business pin is used privately to review your application. After deployment and
+          publication approval, the map can show your general community. It may show your exact pin
+          if you choose to share it. Anyone who has your private tracking link can view your
+          application progress.
+        </p>
+        <p>
+          If you choose Save draft on this device, your contact details, business answers, map pin
+          and form choices stay in this browser. The portal can restore your draft for 30 days after
+          the last save, including after intake reopens, and clears expired drafts when you next
+          visit the form. The browser can retain a saved copy on a shared device. Use Remove saved
+          draft or clear this site's browser storage to delete it. Successful submission also clears
+          the local copy. The draft excludes any security check response and your terms
+          acknowledgement.
         </p>
         <p>
           Contact <a class="campaign-link" href={`mailto:${profile.email}`}>{profile.email}</a> to

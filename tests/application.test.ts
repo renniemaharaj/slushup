@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onRequest as submit } from '../functions/api/light-up-trinidad/applications.ts';
 import { onRequest as intake } from '../functions/api/light-up-trinidad/intake.ts';
 import limiter from '../deploy/intake-rate.ts';
+import { drainApplicationMail } from '../deploy/application-mail.ts';
+import { onRequest as track } from '../functions/api/light-up-trinidad/track.ts';
+import { onRequest as recover } from '../functions/api/light-up-trinidad/recover.ts';
+import { onRequest as programme } from '../functions/api/light-up-trinidad/programme.ts';
 import { type ApplicationEnv } from '../functions/application.ts';
 import { acknowledgementVersion, applicationAction } from '../src/lib/application/fields.ts';
 
@@ -15,6 +19,8 @@ const valid = {
   email: 'jamie@example.com',
   telephone: '+1 868 555 0100',
   location: 'La Brea',
+  latitude: 10.2371083,
+  longitude: -61.6158925,
   industry: 'Design',
   description: 'A test studio.',
   website: 'https://example.com',
@@ -42,8 +48,8 @@ function readIntake(query = '') {
   });
 }
 
-function request(body: unknown, origin = website) {
-  return new Request(`${api}/api/light-up-trinidad/applications`, {
+function request(body: unknown, origin = website, route = 'applications') {
+  return new Request(`${api}/api/light-up-trinidad/${route}`, {
     method: 'POST',
     headers: {
       Origin: origin,
@@ -63,6 +69,7 @@ beforeEach(() => {
   db = new DatabaseSync(':memory:');
   db.exec(loadMigration('0001_intake.sql'));
   db.exec(loadMigration('0002_referral_sources.sql'));
+  db.exec(loadMigration('0003_programme_management.sql'));
   rate = vi.fn(async (_request: Request) => new Response(null, { status: 204 }));
   env = {
     APPLICATIONS: {
@@ -78,6 +85,9 @@ beforeEach(() => {
           async first<T>() {
             return (statement.get(...values) as T) ?? null;
           },
+          async run() {
+            return statement.run(...values);
+          },
           async all<T>() {
             return { results: statement.all(...values) as T[] };
           }
@@ -88,6 +98,7 @@ beforeEach(() => {
     INTAKE_RATE: { fetch: rate },
     APPLICATION_ORIGIN: website,
     API_ORIGIN: api,
+    TRACKING_KEY: '4a'.repeat(32),
     TURNSTILE_SITE_KEY: 'mock-site-key',
     TURNSTILE_SECRET: 'mock-secret'
   };
@@ -168,6 +179,26 @@ describe('application API', () => {
     });
   });
 
+  it('rejects Siteverify redirects without following them or writing an application', async () => {
+    db.exec('UPDATE intake_settings SET is_open = 1');
+    verify.mockResolvedValueOnce(
+      new Response(null, {
+        status: 307,
+        headers: { Location: 'https://unexpected.example/' }
+      })
+    );
+
+    expect((await apply()).status).toBe(503);
+    expect(verify).toHaveBeenCalledTimes(1);
+    expect(verify).toHaveBeenCalledWith(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      expect.objectContaining({ redirect: 'manual' })
+    );
+    expect(db.prepare('SELECT COUNT(*) AS count FROM applications').get()).toMatchObject({
+      count: 0
+    });
+  });
+
   it('creates a receipt and history, retries safely, and rejects a normalised duplicate', async () => {
     db.exec('UPDATE intake_settings SET is_open = 1');
     const requestId = crypto.randomUUID();
@@ -177,9 +208,13 @@ describe('application API', () => {
     ]);
     expect(first.status).toBe(201);
     expect(duplicate.status).toBe(409);
-    const { reference } = await first.json();
+    expect(await duplicate.json()).toEqual({
+      message:
+        'An application already exists for this email address and business name together. Use your original reference when contacting us.'
+    });
+    const { reference, trackingUrl } = await first.json();
     expect(reference).toMatch(/^LUT28-[0-9A-F]{32}$/);
-    expect(await (await apply({ requestId })).json()).toEqual({ reference });
+    expect(await (await apply({ requestId })).json()).toEqual({ reference, trackingUrl });
     expect(
       db.prepare('SELECT applicant_name, academic_interest FROM applications').get()
     ).toMatchObject({
@@ -193,12 +228,22 @@ describe('application API', () => {
 
   it('enforces closed and capped intake and exposes only public settings', async () => {
     expect((await apply()).status).toBe(409);
-    db.exec('UPDATE intake_settings SET is_open = 1, submission_limit = 1');
+    db.exec('UPDATE intake_settings SET is_open = 1, capacity = 2');
     expect((await apply({ academicInterest: true })).status).toBe(201);
     expect((await apply({ businessName: 'Other studio' })).status).toBe(409);
     const response = await readIntake();
     expect(await response.json()).toEqual({
       open: false,
+      programme: {
+        capacity: 2,
+        occupied: 2,
+        remaining: 0,
+        completed: 1,
+        awaiting: 1,
+        accepted: 0,
+        open: false,
+        availability: 'full'
+      },
       announcement: '',
       siteKey: 'mock-site-key',
       referralSources: [],
@@ -304,7 +349,7 @@ describe('application API', () => {
     ).toMatchObject({ referral_other: 'A colleague' });
   });
 
-  it('preserves unclassified legacy text and maps a known answer during migration', async () => {
+  it('migrates legacy records, referral answers, queue entries and occupied places', async () => {
     const legacy = new DatabaseSync(':memory:');
     try {
       legacy.exec(loadMigration('0001_intake.sql'));
@@ -330,6 +375,34 @@ describe('application API', () => {
       expect(legacy.prepare('SELECT COUNT(*) AS count FROM status_history').get()).toMatchObject({
         count: 2
       });
+
+      seed.run('c', 'c', 'c', '');
+      legacy.exec(`
+        UPDATE applications SET status = 'Approved', updated_at = '2026-11-30T00:00:00.000Z'
+          WHERE reference = 'a';
+        UPDATE applications SET status = 'Completed', business_name = 'Slush Up',
+          website = 'https://slushuptt.com/' WHERE reference = 'b';
+        UPDATE applications SET status = 'Waitlisted' WHERE reference = 'c';
+        UPDATE intake_settings SET submission_limit = 2, is_open = 1;
+      `);
+      legacy.exec(loadMigration('0003_programme_management.sql'));
+      expect(legacy.prepare('SELECT * FROM programme_capacity').get()).toMatchObject({
+        capacity: 3,
+        occupied: 3,
+        completed: 1,
+        accepted: 1,
+        awaiting: 1,
+        availability: 'full'
+      });
+      expect(legacy.prepare('SELECT * FROM programme_queues ORDER BY reference').all()).toEqual([
+        { reference: 'a', queue: 'development', position: 1 },
+        { reference: 'c', queue: 'assessment', position: 1 }
+      ]);
+      expect(
+        legacy
+          .prepare("SELECT accepted_at, referral_source_id FROM applications WHERE reference = 'a'")
+          .get()
+      ).toEqual({ accepted_at: '2026-11-30T00:00:00.000Z', referral_source_id: 2 });
     } finally {
       legacy.close();
     }
@@ -398,7 +471,7 @@ describe('application API', () => {
     const applicantName = '<script>test marker</script>';
     const businessName = "O'Brien; SELECT 1";
     const submitted = await apply({ applicantName, businessName });
-    expect(Object.keys(await submitted.json())).toEqual(['reference']);
+    expect(Object.keys(await submitted.json())).toEqual(['reference', 'trackingUrl']);
     expect(
       db.prepare('SELECT applicant_name, business_name FROM applications').get()
     ).toMatchObject({ applicant_name: applicantName, business_name: businessName });
@@ -432,5 +505,247 @@ describe('application API', () => {
     expect(reads).toHaveBeenCalledWith({ key: '192.0.2.2' });
     await apply();
     expect(submission).toHaveBeenCalledWith({ key: '192.0.2.1' });
+  });
+});
+
+function getToken(url: string) {
+  return new URL(url).hash.slice(1);
+}
+
+function view(url: string) {
+  return track({ request: request({ token: getToken(url) }, website, 'track'), env });
+}
+
+function recoverLink(reference: string, email = valid.email) {
+  return recover({ request: request({ reference, email }, website, 'recover'), env });
+}
+
+function readProgramme() {
+  return programme({
+    request: new Request(`${api}/api/light-up-trinidad/programme`, {
+      headers: { Origin: website, 'CF-Connecting-IP': '192.0.2.1' }
+    }),
+    env
+  });
+}
+
+describe('programme management', () => {
+  it('admits only one concurrent submission for the last place and reopens after a withdrawal', async () => {
+    db.exec('UPDATE intake_settings SET is_open = 1, capacity = 2');
+    const results = await Promise.all(
+      Array.from({ length: 8 }, (_, index) => apply({ businessName: `Studio ${index}` }))
+    );
+    expect(results.filter(({ status }) => status === 201)).toHaveLength(1);
+    expect(results.filter(({ status }) => status === 409)).toHaveLength(7);
+    expect(await (await readIntake()).json()).toMatchObject({
+      programme: { completed: 1, awaiting: 1, occupied: 2, remaining: 0, availability: 'full' }
+    });
+    expect(() => db.exec('UPDATE intake_settings SET capacity = 1')).toThrow('occupied places');
+
+    db.exec("UPDATE applications SET status = 'Withdrawn'");
+    expect(await (await readIntake()).json()).toMatchObject({
+      open: true,
+      programme: { remaining: 1, availability: 'open' }
+    });
+    db.exec('UPDATE intake_settings SET is_open = 0, capacity = 3');
+    expect((await apply()).status).toBe(409);
+    expect(await (await readIntake()).json()).toMatchObject({
+      programme: { open: false, remaining: 2, availability: 'suspended' }
+    });
+    db.exec('UPDATE intake_settings SET is_open = 1');
+    expect((await apply()).status).toBe(201);
+    db.exec("UPDATE applications SET status = 'Completed' WHERE status = 'Submitted'");
+    expect(() => db.exec("DELETE FROM applications WHERE status = 'Completed'")).toThrow(
+      'permanent'
+    );
+    expect(() =>
+      db.exec("UPDATE applications SET status = 'Withdrawn' WHERE status = 'Completed'")
+    ).toThrow('permanent');
+    expect(await (await readIntake()).json()).toMatchObject({
+      programme: { completed: 2, occupied: 2, remaining: 1 }
+    });
+  });
+
+  it('orders each queue independently, keeps tracking links and audits changes', async () => {
+    db.exec('UPDATE intake_settings SET is_open = 1');
+    const first = await (await apply()).json();
+    const second = await (await apply({ businessName: 'Another studio' })).json();
+    const update = (sql: string, reference: string) => db.prepare(sql).run(reference);
+    update(
+      "UPDATE applications SET created_at = '2024-01-01T00:00:00.000Z' WHERE reference = ?",
+      first.reference
+    );
+    expect(await (await view(first.trackingUrl)).json()).toMatchObject({
+      status: 'Awaiting assessment',
+      queue: 'assessment',
+      position: 1
+    });
+    expect(await (await view(second.trackingUrl)).json()).toMatchObject({
+      queue: 'assessment',
+      position: 2
+    });
+    update(
+      'UPDATE applications SET assessment_priority = -1 WHERE reference = ?',
+      second.reference
+    );
+    expect(await (await view(second.trackingUrl)).json()).toMatchObject({ position: 1 });
+
+    update(
+      "UPDATE applications SET status = 'Approved', updated_at = '2028-01-02T00:00:00.000Z' WHERE reference = ?",
+      first.reference
+    );
+    update(
+      "UPDATE applications SET status = 'Approved', updated_at = '2028-01-03T00:00:00.000Z' WHERE reference = ?",
+      second.reference
+    );
+    expect(await (await view(first.trackingUrl)).json()).toMatchObject({
+      status: 'Accepted',
+      queue: 'development',
+      position: 1
+    });
+    expect(await (await view(second.trackingUrl)).json()).toMatchObject({
+      queue: 'development',
+      position: 2
+    });
+    update('UPDATE applications SET consulting = 1 WHERE reference = ?', first.reference);
+    expect(await (await view(first.trackingUrl)).json()).toMatchObject({
+      status: 'In consultation',
+      history: expect.arrayContaining([expect.objectContaining({ status: 'In consultation' })])
+    });
+    update(
+      "UPDATE applications SET status = 'Completed', consulting = 0 WHERE reference = ?",
+      first.reference
+    );
+    update("UPDATE applications SET status = 'Rejected' WHERE reference = ?", second.reference);
+    expect(await (await view(first.trackingUrl)).json()).toMatchObject({
+      status: 'Completed',
+      queue: null,
+      position: null
+    });
+    expect(await (await view(second.trackingUrl)).json()).toMatchObject({
+      status: 'Rejected',
+      queue: null,
+      position: null
+    });
+    expect(
+      db
+        .prepare('SELECT event FROM programme_audit ORDER BY id')
+        .all()
+        .map((row) => row.event)
+    ).toEqual(['intake', 'queue', 'status', 'status', 'status', 'status', 'status']);
+  });
+
+  it('keeps recovery private and retries mail with the original link after delivery failures', async () => {
+    db.exec('UPDATE intake_settings SET is_open = 1');
+    const mailEnv = {
+      ...env,
+      RESEND_API_KEY: 'mock-mail',
+      APPLICATION_MAIL_FROM: 'Test <test@example.com>'
+    };
+    const send = vi.fn(
+      async (_url: string, _init: RequestInit) => new Response(null, { status: 503 })
+    );
+    const { reference, trackingUrl } = await (await apply()).json();
+    const token = getToken(trackingUrl);
+    expect(token).toMatch(/^[a-f0-9]{64}$/);
+    const stored = db.prepare('SELECT tracking_hash, tracking_cipher FROM applications').get();
+    expect(stored?.tracking_hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(JSON.stringify(stored)).not.toContain(token);
+    expect((await view(trackingUrl)).headers.get('X-Robots-Tag')).toContain('noindex');
+    expect(await (await view(trackingUrl)).text()).not.toContain(valid.email);
+    expect((await view(trackingUrl + '0')).status).toBe(404);
+    rate.mockResolvedValueOnce(new Response(null, { status: 429 }));
+    expect((await view(trackingUrl)).status).toBe(429);
+
+    vi.stubGlobal('fetch', send);
+    expect(send).not.toHaveBeenCalled();
+    await drainApplicationMail(mailEnv);
+    expect(db.prepare('SELECT attempts, state FROM application_mail').get()).toMatchObject({
+      attempts: 1,
+      state: 'pending'
+    });
+    expect((await view(trackingUrl)).status).toBe(200);
+
+    send.mockResolvedValue(new Response(null, { status: 200 }));
+    db.exec('UPDATE application_mail SET due_at = 0');
+    await Promise.all([drainApplicationMail(mailEnv), drainApplicationMail(mailEnv)]);
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[1][1].headers).toEqual(send.mock.calls[0][1].headers);
+    expect(send.mock.calls[1][1].body).toContain(trackingUrl);
+    expect(db.prepare('SELECT state FROM application_mail').get()).toMatchObject({ state: 'sent' });
+
+    const mismatch = await recoverLink(reference, 'unknown@example.com');
+    const matching = await recoverLink(reference, valid.email.toUpperCase());
+    expect(mismatch.status).toBe(202);
+    expect(await mismatch.text()).toBe(await matching.text());
+    await recoverLink(reference);
+    await drainApplicationMail(mailEnv);
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(JSON.parse(String(send.mock.calls[2][1].body))).toMatchObject({
+      to: [valid.email],
+      text: expect.stringContaining(trackingUrl)
+    });
+
+    db.exec(
+      'UPDATE applications SET tracking_hash = NULL, tracking_cipher = NULL, tracking_revoked = 1'
+    );
+    expect((await view(trackingUrl)).status).toBe(404);
+    await recoverLink(reference);
+    await drainApplicationMail(mailEnv);
+    expect(send).toHaveBeenCalledTimes(3);
+    db.exec(
+      'UPDATE applications SET tracking_revoked = 0, tracking_revision = tracking_revision + 1'
+    );
+    await drainApplicationMail(mailEnv);
+    expect(send).toHaveBeenCalledTimes(4);
+    expect(send.mock.calls[3][1].body).not.toContain(trackingUrl);
+    expect((await view(trackingUrl)).status).toBe(404);
+  });
+
+  it('validates the pin and publishes only approved completed business locations', async () => {
+    db.exec('UPDATE intake_settings SET is_open = 1');
+    expect((await apply({ latitude: 10.6, longitude: -61.9 })).status).toBe(422);
+    expect((await apply({ latitude: 40, longitude: -61 })).status).toBe(422);
+    expect((await apply({ latitude: null })).status).toBe(422);
+    expect((await apply()).status).toBe(201);
+    expect(db.prepare('SELECT latitude, longitude, share_exact FROM applications').get()).toEqual({
+      latitude: valid.latitude,
+      longitude: valid.longitude,
+      share_exact: 0
+    });
+    const exact =
+      "UPDATE applications SET publication_mode = 'exact', public_id = 'synthetic', public_community = 'La Brea', public_website = 'https://example.com/'";
+    expect(() => db.exec(exact)).toThrow('Publication requires deployment');
+    expect((await (await readProgramme()).json()).businesses).toEqual([]);
+
+    db.exec("UPDATE applications SET status = 'Approved'");
+    expect((await (await readProgramme()).json()).businesses).toEqual([]);
+    db.exec("UPDATE applications SET status = 'Completed'");
+    expect(() => db.exec(exact)).toThrow('Publication requires deployment');
+    db.exec(`UPDATE applications SET publication_mode = 'community', public_id = 'synthetic',
+      public_community = 'La Brea', public_website = 'https://example.com/',
+      public_latitude = 10.2402, public_longitude = -61.62`);
+    const publicView = await (await readProgramme()).json();
+    expect(publicView.programme).toMatchObject({ completed: 2, occupied: 2 });
+    expect(publicView.businesses).toEqual([
+      expect.objectContaining({
+        id: 'synthetic',
+        village: 'La Brea',
+        latitude: 10.2402,
+        longitude: -61.62,
+        exact: false
+      })
+    ]);
+    expect(JSON.stringify(publicView)).not.toContain(String(valid.latitude));
+    expect(JSON.stringify(publicView)).not.toContain(valid.email);
+    db.exec('UPDATE applications SET share_exact = 1');
+    db.exec(exact);
+    expect((await (await readProgramme()).json()).businesses[0]).toMatchObject({
+      latitude: valid.latitude,
+      longitude: valid.longitude,
+      exact: true
+    });
+    db.exec("UPDATE applications SET publication_mode = 'hidden'");
+    expect((await (await readProgramme()).json()).businesses).toEqual([]);
   });
 });

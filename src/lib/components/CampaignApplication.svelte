@@ -1,4 +1,20 @@
 <script lang="ts">
+  import BusinessLocationPicker from './BusinessLocationPicker.svelte';
+  import ProgrammeCapacity from './ProgrammeCapacity.svelte';
+  import {
+    captureDraft,
+    draftKey,
+    encodeDraft,
+    restoreDraft,
+    type ApplicationDraft
+  } from '#lib/application/draft.ts';
+  import type { BusinessLocation } from '#lib/maps/location.ts';
+  import {
+    confirmationPath,
+    receiptStorageKey,
+    trackingPath,
+    trackingTokenPattern
+  } from '#lib/application/programme.ts';
   import { onMount, tick, type Snippet } from 'svelte';
   import { ArrowLeft, ArrowRight, CircleCheck, Clock3 } from '@lucide/svelte';
   import { campaignPath } from '#lib/content/promotion.ts';
@@ -22,7 +38,7 @@
 
   const sections = [
     { title: 'About you', keys: ['applicantName', 'email', 'telephone'] },
-    { title: 'Your business', keys: ['businessName', 'location', 'industry', 'description'] },
+    { title: 'Your business', keys: ['businessName', 'industry', 'location', 'description'] },
     { title: 'Your online presence', keys: ['website', 'social', 'requirements'] },
     { title: 'Review and submit', keys: [] }
   ];
@@ -47,7 +63,8 @@
   let submitError = $state('');
   let errors = $state<FormErrors>({});
   const fieldErrors = $derived(Object.entries(errors));
-  let reference = $state('');
+  let location = $state<BusinessLocation | null>(null);
+  let submitted = false;
   let sending = $state(false);
   let widgetElement = $state<HTMLDivElement>();
   let feedback = $state<HTMLDivElement>();
@@ -56,8 +73,91 @@
   let token = $state('');
   let requestId = '';
   let disposed = false;
+  let formElement = $state<HTMLFormElement>();
+  let draft = $state<ApplicationDraft | null>(null);
+  let saveOnDevice = $state(false);
+  let draftSaved = $state(false);
+  let draftMessage = $state('');
+
+  function storeDraft() {
+    if (!saveOnDevice || !draft) {
+      return;
+    }
+
+    try {
+      localStorage.setItem(draftKey, encodeDraft(draft));
+      draftSaved = true;
+      draftMessage = '';
+    } catch {
+      draftMessage =
+        'This browser could not save the draft. Keep this page open to retain your answers.';
+    }
+  }
+
+  function saveForm() {
+    if (formElement) {
+      draft = captureDraft(new FormData(formElement), location);
+    }
+    storeDraft();
+  }
+
+  function toggleDraft(event: Event) {
+    saveOnDevice = (event.currentTarget as HTMLInputElement).checked;
+    if (saveOnDevice) {
+      saveForm();
+    } else {
+      removeSavedDraft();
+    }
+  }
+
+  function removeSavedDraft() {
+    try {
+      localStorage.removeItem(draftKey);
+      draftSaved = false;
+      saveOnDevice = false;
+      draftMessage = '';
+    } catch {
+      draftMessage =
+        'This browser could not remove the saved draft. You can clear it in browser settings.';
+    }
+  }
+
+  function populateForm(current: ApplicationDraft) {
+    if (!formElement) {
+      return;
+    }
+
+    for (const [name, value] of Object.entries({
+      ...current.fields,
+      referralOther: current.referralOther
+    })) {
+      const field = formElement.elements.namedItem(name);
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+        field.value = value;
+      }
+    }
+
+    const academic = formElement.elements.namedItem('academicInterest');
+    const exact = formElement.elements.namedItem('shareExact');
+    if (academic instanceof HTMLInputElement && exact instanceof HTMLInputElement) {
+      academic.checked = current.academicInterest;
+      exact.checked = current.shareExact;
+    }
+  }
 
   onMount(() => {
+    try {
+      const saved = localStorage.getItem(draftKey);
+      draft = restoreDraft(saved);
+      draftSaved = Boolean(draft);
+      saveOnDevice = draftSaved;
+      if (saved && !draft) {
+        localStorage.removeItem(draftKey);
+      }
+    } catch {
+      // Draft storage is optional.
+    }
+
     void checkIntake();
 
     return () => {
@@ -75,10 +175,25 @@
     try {
       const code = normalizeReferralCode(new URL(window.location.href).searchParams.get('ref'));
       intake = await fetchIntake(code);
-      referralSourceId = intake.selectedReferralId == null ? '' : String(intake.selectedReferralId);
+      const savedSource = draft?.referralSourceId;
+      referralSourceId = draft
+        ? intake.referralSources?.some(({ id }) => String(id) === savedSource)
+          ? (savedSource ?? '')
+          : ''
+        : intake.selectedReferralId == null
+          ? ''
+          : String(intake.selectedReferralId);
+
+      if (intake.open && draft) {
+        location = draft.location;
+      }
       loading = false;
       if (intake.open) {
+        submitError = '';
         await tick();
+        if (draft) {
+          populateForm(draft);
+        }
         loadChallenge(intake.siteKey);
       }
     } catch {
@@ -107,6 +222,7 @@
           action: applicationAction,
           size: widgetElement.clientWidth < 300 ? 'compact' : 'flexible',
           theme: 'light',
+          'response-field': false,
           'refresh-expired': 'manual',
           'refresh-timeout': 'manual',
           callback: (value: string) => {
@@ -191,6 +307,10 @@
   }
 
   function updateFieldError(event: Event) {
+    if (saveOnDevice) {
+      saveForm();
+    }
+
     const control = event.target;
     if (!(
       control instanceof HTMLInputElement ||
@@ -236,6 +356,10 @@
       }
     }
 
+    if (!location) {
+      invalid.coordinates = 'Select your business location before submitting.';
+    }
+
     errors = invalid;
     submitError = '';
 
@@ -248,6 +372,12 @@
       return;
     }
 
+    if (!location) {
+      await tick();
+      document.getElementById('coordinates')?.focus();
+      return;
+    }
+
     if (!token) {
       submitError = 'Complete the security check before submitting.';
       await tick();
@@ -256,6 +386,8 @@
     }
 
     const data = new FormData(form);
+    draft = captureDraft(data, location);
+    storeDraft();
     requestId ||= crypto.randomUUID();
     sending = true;
 
@@ -266,25 +398,45 @@
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
-          ...Object.fromEntries(data),
+          ...Object.fromEntries(formFields.map(({ key }) => [key, data.get(key)])),
+          referralSourceId: data.get('referralSourceId'),
+          referralOther: data.get('referralOther') ?? undefined,
           acknowledgement: data.has('acknowledgement'),
           acknowledgementVersion,
           academicInterest: data.has('academicInterest'),
+          ...location,
+          shareExact: data.has('shareExact'),
           requestId,
           token
         })
       });
       const result = await response.json();
       if (response.ok && typeof result.reference === 'string' && result.reference) {
-        reference = result.reference;
-        form.reset();
+        let trackingToken = '';
+        if (typeof result.trackingUrl === 'string' && URL.canParse(result.trackingUrl)) {
+          const link = new URL(result.trackingUrl);
+          if (link.pathname === trackingPath && trackingTokenPattern.test(link.hash.slice(1))) {
+            trackingToken = link.hash;
+          }
+        }
+
+        try {
+          sessionStorage.setItem(receiptStorageKey, result.reference);
+        } catch {
+          // The tracking link still works with browser storage disabled.
+        }
+        if (draftSaved) {
+          removeSavedDraft();
+        }
+        submitted = true;
+        window.location.assign(confirmationPath + trackingToken);
       } else {
         submitError =
           result.message ?? 'Your application could not be submitted. Please try again.';
         errors = result.errors ?? {};
 
         if (result.closed && intake) {
-          intake = { ...intake, open: false, announcement: '' };
+          intake = { ...intake, open: false, programme: result.programme };
         }
       }
     } catch {
@@ -293,7 +445,7 @@
       sending = false;
       token = '';
       if (widget !== undefined) {
-        if (reference || !intake?.open) {
+        if (submitted || !intake?.open) {
           turnstile?.remove(widget);
           widget = undefined;
         } else {
@@ -322,20 +474,34 @@
     <a href={campaignPath} class="campaign-link">Back to the programme</a>
   </div>
 
-  {#if reference}
-    <div class="availability confirmed" role="status" tabindex="-1" bind:this={feedback}>
-      <h2><CircleCheck class="campaign-icon feature" aria-hidden="true" /> Application received</h2>
-      <p>Your application reference</p>
-      <strong class="reference">{reference}</strong>
-      <p>
-        Keep this reference for any follow-up. We’ll assess your application and contact you by
-        email if your business qualifies for a consultation.
+  {#if intake && !loading}
+    <ProgrammeCapacity programme={intake.programme} unavailable={!intake.programme} />
+  {/if}
+  <p class="tracking-link">
+    Already applied? <a class="campaign-link" href={trackingPath}>Recover your tracking link</a>
+  </p>
+
+  {#if !loading && (draft || intake?.open)}
+    <div class="draft-options">
+      <label class="choice">
+        <input type="checkbox" checked={saveOnDevice} onchange={toggleDraft} disabled={sending} />
+        <span>Save draft on this device</span>
+      </label>
+      <p class="hint">
+        Use this on a device you trust. This browser can restore your answers and business pin for
+        30 days after the last save.
       </p>
-      <a href={campaignPath} class="campaign-button secondary">
-        <ArrowLeft class="campaign-icon" aria-hidden="true" /> Back to the programme
-      </a>
+      {#if draftSaved}
+        <p class="hint">Your draft is saved on this device.</p>
+        <button type="button" class="campaign-link" onclick={removeSavedDraft} disabled={sending}
+          >Remove saved draft</button
+        >
+      {/if}
+      {#if draftMessage}<p class="hint" role="status">{draftMessage}</p>{/if}
     </div>
-  {:else if loading}
+  {/if}
+
+  {#if loading}
     <p class="pending" role="status">Checking intake availability…</p>
   {:else if availabilityError}
     <div class="availability unavailable" role="status">
@@ -374,7 +540,8 @@
           <ul>
             {#each fieldErrors as [key, error] (key)}
               {@const label =
-                formFields.find((field) => field.key === key)?.label ?? 'Acknowledgement'}
+                formFields.find((field) => field.key === key)?.label ??
+                (key === 'coordinates' ? 'Business location pin' : 'Review and submit')}
               <li>
                 <a
                   href={`#${key}`}
@@ -395,7 +562,13 @@
       </div>
     {/if}
 
-    <form method="post" onsubmit={submit} oninput={updateFieldError} novalidate>
+    <form
+      method="post"
+      bind:this={formElement}
+      onsubmit={submit}
+      oninput={updateFieldError}
+      novalidate
+    >
       {#each sections as section, index (section.title)}
         <fieldset disabled={sending}>
           <legend><span aria-hidden="true">0{index + 1}</span> {section.title}</legend>
@@ -407,7 +580,7 @@
                 [hint && `${field.key}-hint`, error && `${field.key}-error`]
                   .filter(Boolean)
                   .join(' ') || undefined}
-              <div class:wide={field.multiline}>
+              <div class:wide={field.multiline || field.key === 'location'}>
                 <label for={field.key}>
                   {field.label}
                   {#if field.optional}<span class="optional">(optional)</span>{/if}
@@ -438,6 +611,32 @@
                   {#if error}<p id={`${field.key}-error`} class="error">{error}</p>{/if}
                 </div>
               </div>
+              {#if field.key === 'location'}
+                <div class="wide">
+                  <BusinessLocationPicker
+                    bind:location
+                    error={errors.coordinates}
+                    onChange={() => {
+                      if (location) {
+                        delete errors.coordinates;
+                      }
+                      if (saveOnDevice) {
+                        saveForm();
+                      }
+                    }}
+                  />
+                  <label class="choice">
+                    <input type="checkbox" name="shareExact" />
+                    <span
+                      >Allow the programme to show this exact pin after my site is deployed and
+                      approved for publication.</span
+                    >
+                  </label>
+                  <p class="hint">
+                    By default, your pin stays private and only your general community can be shown.
+                  </p>
+                </div>
+              {/if}
             {/each}
             {#if index === 3}
               <div class="wide">
@@ -528,21 +727,50 @@
     </form>
   {:else if intake}
     <div class="availability unavailable" role="status" tabindex="-1" bind:this={feedback}>
-      <h2><Clock3 class="campaign-icon feature" aria-hidden="true" /> Intake temporarily closed</h2>
-      <p>Applications are currently closed. Check back here for future intake availability.</p>
+      <h2>
+        <Clock3 class="campaign-icon feature" aria-hidden="true" />
+        {intake.programme?.availability === 'full'
+          ? 'Programme currently full'
+          : 'Intake temporarily closed'}
+      </h2>
+      <p>{submitError || 'Please check back and try again when applications reopen.'}</p>
       {#if intake.announcement}<p>{intake.announcement}</p>{/if}
-      {#if submitError}<p>{submitError}</p>{/if}
+      {#if draft && !draftSaved}
+        <p>
+          Save your draft on this device to return later, or leave this page open to keep your
+          answers.
+        </p>
+      {/if}
+      <button type="button" class="campaign-button secondary" onclick={checkIntake}
+        >Check availability</button
+      >
       <a href={campaignPath} class="campaign-button secondary">
         <ArrowLeft class="campaign-icon" aria-hidden="true" /> Back to the programme
       </a>
     </div>
   {/if}
-  {#if !reference && !intake?.open}
+  {#if !intake?.open}
     {@render disclosures()}
   {/if}
 </section>
 
 <style>
+  .draft-options {
+    margin-block: 0.8rem;
+    padding: 0.6rem 0.9rem;
+    border: var(--campaign-border);
+    border-radius: var(--campaign-radius);
+  }
+
+  .draft-options .choice {
+    margin-block: 0;
+  }
+
+  .tracking-link {
+    margin: 0.7rem 0 1.35rem;
+    font-size: var(--campaign-small);
+  }
+
   .availability {
     padding: var(--campaign-space-3);
     border-radius: var(--campaign-radius);
@@ -568,12 +796,10 @@
     margin-top: var(--campaign-space-3);
   }
 
-  .confirmed,
   .intake-status {
     background: var(--campaign-positive);
   }
 
-  .confirmed h2 :global(svg),
   .intake-status :global(svg) {
     color: var(--campaign-olive);
   }
@@ -593,14 +819,6 @@
 
   .intake-status p + p {
     margin-top: var(--campaign-space-1);
-  }
-
-  .reference {
-    display: block;
-    font-family: ui-monospace, monospace;
-    font-size: clamp(0.95rem, 1.75vw, 1.25rem);
-    overflow-wrap: anywhere;
-    user-select: all;
   }
 
   .pending {

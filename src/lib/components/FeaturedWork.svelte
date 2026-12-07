@@ -69,6 +69,9 @@
             </ul>
             <div class="project-actions">
               <Button href={url} class="project-button">Inside the project</Button>
+              {#if project.liveUrl}
+                <a class="gallery-link" href={project.liveUrl}>Open live app</a>
+              {/if}
               {#if project.media.length}
                 <a class="gallery-link" href={`${url}#screenshots`}>Explore the interface</a>
               {/if}

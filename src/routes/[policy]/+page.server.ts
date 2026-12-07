@@ -11,5 +11,5 @@ export function load({ params }: { params: { policy: string } }) {
     error(404, 'Policy not found');
   }
 
-  return { policy, updated: policyUpdated };
+  return { policy, updated: policy.updated ?? policyUpdated };
 }
