@@ -1,4 +1,20 @@
 import entries from './projects.json' with { type: 'json' };
+import contributionSnapshot from './project-contributions.json' with { type: 'json' };
+
+const contributions: Record<string, string | null> = contributionSnapshot;
+
+export function githubRepository(repo: string) {
+  return repo.includes('/') ? repo : `renniemaharaj/${repo}`;
+}
+
+export function sortByContribution<T extends { repo: string }>(entries: readonly T[]): T[] {
+  return [...entries].sort((first, second) => {
+    const firstDate = contributions[githubRepository(first.repo)] ?? '';
+    const secondDate = contributions[githubRepository(second.repo)] ?? '';
+
+    return secondDate.localeCompare(firstDate);
+  });
+}
 
 export interface ProjectMedia {
   src: string;

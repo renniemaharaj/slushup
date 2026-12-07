@@ -49,7 +49,7 @@ Remaining spots are calculated from the same business list. The offer counter an
 npm run sync:github
 ```
 
-This deliberately refreshes public metadata, README text, and normalized README image candidates. It supports relative Markdown images, HTML image tags, reference-style images, GitHub blob URLs, user attachments, SVGs, GIFs, and external HTTPS sources. No API call occurs on a page view or ordinary build. Partial failures retain per-repository cached content, and snapshot writes are atomic. Per-repository retrieval dates remain available when only some references refresh.
+This refreshes public metadata, README text, normalized README image candidates, and project contribution dates. Run `npm run sync:github -- --contributions-only` to update the project order alone. Each project is ranked by the newest default-branch commit, pull request, or issue authored by `renniemaharaj`. The static build uses the checked-in dates in `src/lib/content/project-contributions.json`. No API call occurs on a page view or ordinary build. A failed contribution refresh retains the previous snapshot. Partial README and metadata failures retain the affected repositories' cached content.
 
 `GITHUB_TOKEN` is optional and used only by the local synchronization process; no token is written into the snapshot or sent to the browser. The sync never changes presentation copy or downloads newly discovered media automatically. Review documentation and media rights, then deliberately update `projects.json` and the published assets. Do not treat a code license as blanket permission for third-party imagery.
 

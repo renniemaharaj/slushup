@@ -1,8 +1,10 @@
 <script lang="ts">
   import { Layers3 } from '@lucide/svelte';
-  import { projects } from '#lib/content/projects.ts';
+  import { projects, sortByContribution } from '#lib/content/projects.ts';
   import Button from './Button.svelte';
   import ProjectVisual from './ProjectVisual.svelte';
+
+  const featuredProjects = sortByContribution(projects);
 
   const technologyIcons: Record<string, string> = {
     Go: 'go.svg',
@@ -32,7 +34,7 @@
       </p>
     </div>
     <div class="project-list">
-      {#each projects as project, index (project.slug)}
+      {#each featuredProjects as project, index (project.slug)}
         {@const url = `/projects/${project.slug}/`}
         <article class="project" class:reverse={index % 2 === 1} data-reveal>
           <ProjectVisual {project} />

@@ -1,6 +1,8 @@
-import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { readFile, writeFile, rename, mkdir, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { additionalProjects, githubRepository, projects } from '../src/lib/content/projects.ts';
 
 interface RepositorySnapshot {
   repository: string;
@@ -22,6 +24,7 @@ interface Snapshot {
 }
 
 const cachePath = new URL('../src/lib/content/github-cache.json', import.meta.url);
+const contributionsPath = new URL('../src/lib/content/project-contributions.json', import.meta.url);
 const repositories = [
   'renniemaharaj/renniemaharaj',
   'renniemaharaj/go-web-framework',
@@ -95,6 +98,68 @@ export function extractReadmeMedia(readme: string, repository: string, branch: s
   ];
 }
 
+function githubHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'TheWriterCo-portfolio-sync'
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+
+  return headers;
+}
+
+async function synchronizeContributions() {
+  const author = 'renniemaharaj';
+  const portfolioRepositories = new Set(
+    [...projects, ...additionalProjects].map(({ repo }) => githubRepository(repo))
+  );
+  const headers = githubHeaders();
+  const contributions: Record<string, string | null> = {};
+
+  async function fetchActivity<T>(repository: string, path: string): Promise<T[]> {
+    const response = await fetch(`https://api.github.com/repos/${repository}/${path}`, {
+      headers,
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) {
+      if (response.status === 409 && path.startsWith('commits?')) {
+        return [];
+      }
+
+      throw new Error(`${repository}/${path}: HTTP ${response.status}`);
+    }
+
+    return response.json();
+  }
+
+  for (const repository of [...portfolioRepositories].sort()) {
+    const [commits, issues] = await Promise.all([
+      fetchActivity<{ commit: { author: { date: string } } }>(
+        repository,
+        `commits?author=${author}&per_page=1`
+      ),
+      fetchActivity<{ created_at: string }>(
+        repository,
+        `issues?creator=${author}&state=all&sort=created&direction=desc&per_page=1`
+      )
+    ]);
+    const dates = [commits[0]?.commit.author.date, issues[0]?.created_at].filter(Boolean);
+    contributions[repository] = dates.sort().at(-1) ?? null;
+  }
+
+  const temporary = new URL(`${contributionsPath.href}.${randomUUID()}.tmp`);
+  try {
+    await writeFile(temporary, `${JSON.stringify(contributions, null, 2)}\n`);
+    await rename(temporary, contributionsPath);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+
+  console.log(`Refreshed contribution dates for ${portfolioRepositories.size} portfolio projects.`);
+}
+
 export async function synchronize({
   fetcher = fetch,
   destination = cachePath
@@ -111,13 +176,7 @@ export async function synchronize({
 
   const normalized = new Map(previous.repositories.map((repo) => [repo.repository, repo]));
   const failures: { repository: string; reason: string; cached: boolean }[] = [];
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'User-Agent': 'TheWriterCo-portfolio-sync'
-  };
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  }
+  const headers = githubHeaders();
 
   for (const repository of repositories) {
     try {
@@ -176,7 +235,12 @@ export async function synchronize({
   return { refreshed, failures };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+async function run() {
+  if (process.argv.includes('--contributions-only')) {
+    await synchronizeContributions();
+    return;
+  }
+
   const result = await synchronize();
   console.log(
     `Refreshed ${result.refreshed} repositories. Presentation content and published media were not changed.`
@@ -190,4 +254,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (result.failures.some((failure) => !failure.cached)) {
     process.exitCode = 1;
   }
+
+  await synchronizeContributions();
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await run();
 }

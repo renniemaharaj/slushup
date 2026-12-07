@@ -1,15 +1,14 @@
 <script lang="ts">
   import Github from '#lib/components/GithubIcon.svelte';
   import { ArrowUpRight, GitPullRequest, Code2 } from '@lucide/svelte';
-  import { additionalProjects } from '#lib/content/projects.ts';
+  import { additionalProjects, sortByContribution } from '#lib/content/projects.ts';
   import { profile } from '#lib/content/profile.ts';
 
   const categories = ['All projects', 'Applications', 'Systems', 'Infrastructure'];
+  const repositories = sortByContribution(additionalProjects);
   let category = $state('All projects');
   const visible = $derived(
-    additionalProjects.filter(
-      (project) => category === 'All projects' || project.category === category
-    )
+    repositories.filter((project) => category === 'All projects' || project.category === category)
   );
 </script>
 

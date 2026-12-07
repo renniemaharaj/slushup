@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import {
+  additionalProjects,
+  githubRepository,
+  projects,
+  sortByContribution
+} from '../src/lib/content/projects';
+
+const latestProject = sortByContribution([...projects, ...additionalProjects])[0];
+const latestProjectHref =
+  'slug' in latestProject
+    ? `/projects/${latestProject.slug}/`
+    : `https://github.com/${githubRepository(latestProject.repo)}`;
 
 test('project gallery expands, combines filters with search, and recovers from no results', async ({
   page
@@ -11,10 +23,11 @@ test('project gallery expands, combines filters with search, and recovers from n
   const cards = gallery.locator('.project-card');
 
   await expect(cards).toHaveCount(9);
+  await expect(cards.first()).toHaveAttribute('href', latestProjectHref);
   await expect(gallery.locator('[aria-current="page"]')).toContainText('Go API Kit');
-  const expand = gallery.getByRole('button', { name: 'View all 11 projects' });
+  const expand = gallery.getByRole('button', { name: 'View all 12 projects' });
   await expand.click();
-  await expect(cards).toHaveCount(11);
+  await expect(cards).toHaveCount(12);
   await expect(gallery.getByRole('button', { name: 'Show fewer projects' })).toHaveAttribute(
     'aria-expanded',
     'true'
@@ -40,8 +53,8 @@ test('project gallery expands, combines filters with search, and recovers from n
   await expect(gallery.getByRole('heading', { name: 'No projects found' })).toBeVisible();
   await gallery.getByRole('button', { name: 'Clear filters' }).click();
   await expect(search).toHaveValue('');
-  await expect(cards).toHaveCount(11);
-  await expect(gallery.getByRole('button', { name: 'All (11)', exact: true })).toHaveAttribute(
+  await expect(cards).toHaveCount(12);
+  await expect(gallery.getByRole('button', { name: 'All (12)', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true'
   );
@@ -81,7 +94,11 @@ test('all project destinations remain available without JavaScript', async ({ br
   try {
     await page.goto('/projects/go-api-kit/#all-projects');
     const gallery = page.getByRole('region', { name: 'All projects' });
-    await expect(gallery.locator('.project-card')).toHaveCount(11);
+    await expect(gallery.locator('.project-card')).toHaveCount(12);
+    await expect(gallery.locator('.project-card').first()).toHaveAttribute(
+      'href',
+      latestProjectHref
+    );
     await expect(gallery.getByRole('searchbox')).toHaveCount(0);
     await gallery.getByRole('link').filter({ hasText: 'Frappe Docker' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frappe Docker');

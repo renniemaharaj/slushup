@@ -16,15 +16,16 @@
     Sparkles,
     X
   } from '@lucide/svelte';
-  import { additionalProjects, projects } from '#lib/content/projects.ts';
+  import { additionalProjects, projects, sortByContribution } from '#lib/content/projects.ts';
 
   let { currentSlug }: { currentSlug: string } = $props();
 
   const icons = [Layers, Network, BookOpen, CodeXml, Boxes, Coffee];
   const repositoryIcons = [Monitor, ChartNoAxesCombined, Sparkles, Newspaper, BookOpen];
-  const entries = [
+  const entries = sortByContribution([
     ...projects.map((project, index) => ({
       id: project.slug,
+      repo: project.repo,
       name: project.name,
       category: project.group,
       description: project.summary,
@@ -32,11 +33,12 @@
       search: `${project.overview} ${project.technologies.join(' ')} ${project.repositoryRole ?? project.ownership}`,
       href: `/projects/${project.slug}/`,
       destination: project.repositoryRole ? 'Contribution case study' : 'Case study',
-      icon: icons[index],
+      icon: icons[index] ?? Layers,
       logo: project.logo
     })),
     ...additionalProjects.map((project, index) => ({
       id: project.repo,
+      repo: project.repo,
       name: project.name,
       category: project.category,
       description: project.description,
@@ -47,7 +49,7 @@
       icon: repositoryIcons[index],
       logo: undefined
     }))
-  ];
+  ]);
   const categories = ['All', 'Applications', 'Systems', 'Infrastructure'];
 
   let interactive = $state(false);
