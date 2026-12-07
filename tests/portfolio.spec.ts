@@ -72,6 +72,43 @@ test('services remain keyboard operable and repository filters update the galler
   await expect(page.locator('.repository-grid > a')).toHaveCount(6);
 });
 
+test('Axiom preview loops between both quadratics and can be paused', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/#work');
+  const preview = page.getByRole('link', { name: 'Explore Axiom Math Studio case study' });
+  const vertex = preview.locator('.plane circle');
+  const equation = preview.locator('.equation');
+
+  await preview.scrollIntoViewIfNeeded();
+  await expect(preview).toHaveAttribute('href', '/projects/axiom/');
+  await expect(vertex).toHaveAttribute('cy', '152');
+  await expect(equation).toHaveText('y = x² − 4x + 3');
+  await expect(vertex).toHaveAttribute('cy', '72');
+  await expect(equation).toHaveText('y = −x² + 4x − 1');
+
+  await page.getByRole('button', { name: 'Pause animation' }).click();
+  const pausedHeight = await vertex.getAttribute('cy');
+  await page.clock.runFor(2000);
+  await expect(vertex).toHaveAttribute('cy', pausedHeight!);
+
+  await page.getByRole('button', { name: 'Play animation' }).click();
+  await expect(vertex).toHaveAttribute('cy', '152');
+  await expect(equation).toHaveText('y = x² − 4x + 3');
+});
+
+test('Axiom preview stays still with reduced motion', async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#work');
+  const preview = page.getByRole('link', { name: 'Explore Axiom Math Studio case study' });
+
+  await preview.scrollIntoViewIfNeeded();
+  await page.clock.runFor(4000);
+  await expect(preview.locator('.plane circle')).toHaveAttribute('cy', '152');
+  await expect(preview.locator('.equation')).toHaveText('y = x² − 4x + 3');
+  await expect(page.getByRole('button', { name: 'Pause animation' })).toHaveCount(0);
+});
+
 test('screenshot links open full-size images after hydration', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#work');

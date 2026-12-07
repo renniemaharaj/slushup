@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ArrowDown, ArrowUpRight, Network, Layers3, Route } from '@lucide/svelte';
   import type { Project } from '#lib/content/projects.ts';
+  import AxiomPreview from './AxiomPreview.svelte';
 
   let { project, linked = true }: { project: Project; linked?: boolean } = $props();
   const media = $derived(project.media.find((image) => image.cover) ?? project.media[0]);
@@ -8,6 +9,13 @@
   const framed = $derived(linked && Boolean(media) && project.slug !== 'aircon');
   const icon = $derived(project.slug === 'frappe-docker' ? Layers3 : Route);
 </script>
+
+{#snippet screenTop()}
+  <div class="screen-top" aria-hidden="true">
+    <span></span><span></span><span></span>
+    <p>{project.name}</p>
+  </div>
+{/snippet}
 
 {#snippet visual()}
   <div
@@ -37,10 +45,7 @@
       {:else}
         <div class="screen-stack">
           <div class="screen-frame" class:with-previews={previews.length > 0}>
-            <div class="screen-top" aria-hidden="true">
-              <span></span><span></span><span></span>
-              <p>{project.name}</p>
-            </div>
+            {@render screenTop()}
             <img
               src={media.src}
               srcset={`${media.thumbnail} ${media.width / 2}w, ${media.src} ${media.width}w`}
@@ -78,7 +83,14 @@
   </div>
 {/snippet}
 
-{#if linked}
+{#if linked && project.slug === 'axiom'}
+  <div class="project-visual framed">
+    <div class="screen-frame">
+      {@render screenTop()}
+      <AxiomPreview href={`/projects/${project.slug}/`} />
+    </div>
+  </div>
+{:else if linked}
   <div class="visual-group">
     <a
       class="visual-link"
