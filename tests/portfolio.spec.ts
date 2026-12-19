@@ -29,11 +29,35 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     const phone = page.locator('#contact a[href="tel:+18683799523"]');
     await expect(phone).toBeVisible();
     await expect(phone).toHaveText('+1 (868) 379-9523');
-    await expect(
-      page.locator('#contact a[href="mailto:rvesprey@gmail.com"]').first()
-    ).toBeVisible();
+    const contact = page.locator('#contact');
+    for (const [label, email] of [
+      ['Personal & Professional', 'rmaharaj@thewriterco.com'],
+      ['Business | TheWriterCo', 'sales@thewriterco.com'],
+      ['Support', 'support@thewriterco.com']
+    ]) {
+      await expect(contact.getByText(label, { exact: true })).toBeVisible();
+      const link = contact.getByRole('link', { name: email, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', `mailto:${email}`);
+    }
   });
 }
+
+test('contact links use the inbox for each type of inquiry', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Contact me' })).toHaveAttribute(
+    'href',
+    'mailto:rmaharaj@thewriterco.com'
+  );
+  await expect(
+    page.locator('#services').getByRole('link', { name: 'Discuss a project' })
+  ).toHaveAttribute('href', /^mailto:sales@thewriterco\.com\?subject=/);
+
+  await page.goto('/security-policy/');
+  await expect(
+    page.getByRole('main').getByRole('link', { name: 'support@thewriterco.com' })
+  ).toHaveAttribute('href', 'mailto:support@thewriterco.com');
+});
 
 test('mobile menu traps focus, closes with Escape, and navigates to work', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

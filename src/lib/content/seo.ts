@@ -1,4 +1,4 @@
-import { profile } from './profile.ts';
+import { contacts, profile } from './profile.ts';
 
 export const siteName = 'TheWriterCo';
 const websiteId = `${profile.origin}/#website`;
@@ -13,7 +13,7 @@ const person = {
   url: `${profile.origin}/`,
   image: `${profile.origin}/projects/rennie-maharaj.webp`,
   jobTitle: profile.role,
-  email: profile.email,
+  email: contacts.personal.email,
   telephone: profile.telephone,
   sameAs: [profile.github, profile.linkedin],
   homeLocation: { '@type': 'Country', name: 'Trinidad and Tobago' },

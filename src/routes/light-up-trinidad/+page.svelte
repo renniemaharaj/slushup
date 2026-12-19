@@ -20,7 +20,7 @@
   import SEO from '#lib/components/SEO.svelte';
   import { trackingPath, type ProgrammeCapacity } from '#lib/application/programme.ts';
   import { campaignGoal } from '#lib/content/campaign-progress.ts';
-  import { profile } from '#lib/content/profile.ts';
+  import { contacts } from '#lib/content/profile.ts';
   import { applicationPath, programmeDocuments, promotion } from '#lib/content/promotion.ts';
 
   const stages = [
@@ -344,7 +344,7 @@
       <p class="section-intro">
         For application follow-ups, include your reference when you <a
           class="campaign-link"
-          href={`mailto:${profile.email}`}>contact us</a
+          href={`mailto:${contacts.support.email}`}>contact us</a
         >.
       </p>
     </div>

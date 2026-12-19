@@ -1,8 +1,11 @@
+import { contacts } from './profile.ts';
+
 export interface Policy {
   slug: string;
   title: string;
   summary: string;
   updated?: string;
+  contactEmail?: string;
   sections: {
     title: string;
     paragraphs: string[];
@@ -90,6 +93,7 @@ export const policies: Policy[] = [
   {
     slug: 'security-policy',
     title: 'Security Policy',
+    contactEmail: contacts.support.email,
     summary: 'A simple approach to protecting this website and reporting a concern.',
     sections: [
       {
@@ -102,7 +106,7 @@ export const policies: Policy[] = [
       {
         title: 'Report a concern',
         paragraphs: [
-          'Email rvesprey@gmail.com with the affected page, a brief description, and safe steps to reproduce the issue. Please avoid including passwords, private keys, or other people’s personal information.',
+          'Use the support email below to share the affected page, a brief description, and safe steps to reproduce the issue. Please avoid including passwords, private keys, or other people’s personal information.',
           'Please report issues privately and avoid accessing data that is not yours or disrupting services. This policy does not grant permission to test third-party systems, and it does not offer a bug bounty or a guaranteed response time.'
         ]
       },
@@ -117,6 +121,7 @@ export const policies: Policy[] = [
   {
     slug: 'service-policy',
     title: 'Service Policy',
+    contactEmail: contacts.support.email,
     summary:
       'How I approach software development, consulting, integrations, and implementation support.',
     sections: [

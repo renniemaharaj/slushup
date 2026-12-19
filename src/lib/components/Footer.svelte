@@ -2,7 +2,7 @@
   import Linkedin from '#lib/components/LinkedinIcon.svelte';
   import Github from '#lib/components/GithubIcon.svelte';
   import { ArrowUpRight, Mail, Phone } from '@lucide/svelte';
-  import { profile, navigation } from '#lib/content/profile.ts';
+  import { contacts, profile, navigation } from '#lib/content/profile.ts';
   import Brand from './Brand.svelte';
   import { policies } from '#lib/content/policies.ts';
   import { cookiePreferencesOpen } from '#lib/consent/preferences.ts';
@@ -20,9 +20,20 @@
           Whether you need a custom application, a system integration, infrastructure assistance, or
           support implementing open-source software, get in touch to discuss your requirements.
         </p>
-        <a href={`mailto:${profile.email}`} class="email-link"
-          >{profile.email}<ArrowUpRight size={26} aria-hidden="true" /></a
-        ><a class="telephone" href={`tel:${profile.telephone}`}
+        <dl class="contact-methods">
+          {#each Object.values(contacts) as contact (contact.email)}
+            <div class="contact-method">
+              <dt>{contact.label}</dt>
+              <dd>
+                <a href={`mailto:${contact.email}`} class="email-link">
+                  <span>{contact.email}</span><ArrowUpRight size={22} aria-hidden="true" />
+                </a>
+                <p>{contact.description}</p>
+              </dd>
+            </div>
+          {/each}
+        </dl>
+        <a class="telephone" href={`tel:${profile.telephone}`}
           ><Phone size={17} aria-hidden="true" />{profile.telephoneDisplay}</a
         >
       </div>
@@ -37,7 +48,7 @@
           ><Github size={20} aria-hidden="true" /></a
         ><a href={profile.linkedin} aria-label="Rennie Maharaj on LinkedIn"
           ><Linkedin size={20} aria-hidden="true" /></a
-        ><a href={`mailto:${profile.email}`} aria-label="Email Rennie Maharaj"
+        ><a href={`mailto:${contacts.personal.email}`} aria-label="Email Rennie Maharaj"
           ><Mail size={20} aria-hidden="true" /></a
         >
       </div>
@@ -82,7 +93,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(2rem, 7vw, 7rem);
-    align-items: end;
+    align-items: start;
     padding-bottom: 4rem;
   }
 
@@ -96,15 +107,36 @@
     color: var(--on-dark);
   }
 
+  .contact-methods {
+    margin: 1rem 0 0;
+  }
+
+  .contact-method {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line-dark);
+  }
+
+  .contact-method dt {
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .contact-method dd {
+    margin: 0;
+  }
+
+  .contact-method p {
+    color: var(--on-dark);
+    font-size: var(--text-small);
+  }
+
   .email-link {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding-block: 1.3rem;
-    margin-top: 1rem;
-    border-bottom: 1px solid var(--line-dark);
-    font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+    min-height: 44px;
+    font-size: clamp(1.1rem, 2.2vw, 1.5rem);
     letter-spacing: -0.04em;
     overflow-wrap: anywhere;
   }

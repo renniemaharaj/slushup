@@ -3,7 +3,7 @@
   import { Menu, X, Phone, ArrowUpRight } from '@lucide/svelte';
   import Brand from './Brand.svelte';
   import Button from './Button.svelte';
-  import { profile, navigation } from '#lib/content/profile.ts';
+  import { contacts, profile, navigation } from '#lib/content/profile.ts';
 
   let {
     solid = true,
@@ -27,7 +27,8 @@
         <a href={`tel:${profile.telephone}`} class="phone" aria-label="Call Rennie Maharaj">
           <Phone size={17} aria-hidden="true" />
         </a>
-        <Button href={`mailto:${profile.email}`} size="small" variant="secondary">Let’s talk</Button
+        <Button href={`mailto:${contacts.personal.email}`} size="small" variant="secondary"
+          >Let’s talk</Button
         >
         <Dialog.Root bind:open>
           <Dialog.Trigger class="menu-trigger" aria-label="Open menu">
@@ -55,7 +56,8 @@
                   </a>
                 {/each}
               </nav>
-              <Button href={`mailto:${profile.email}`} variant="secondary">Discuss a project</Button
+              <Button href={`mailto:${contacts.business.email}`} variant="secondary"
+                >Discuss a project</Button
               >
               <a class="menu-contact" href={profile.github}
                 >Explore my GitHub <ArrowUpRight size={16} aria-hidden="true" /></a

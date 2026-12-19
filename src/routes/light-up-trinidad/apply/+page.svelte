@@ -4,7 +4,7 @@
   import CampaignApplication from '#lib/components/CampaignApplication.svelte';
   import SEO from '#lib/components/SEO.svelte';
   import { campaignPath, programmeDocuments } from '#lib/content/promotion.ts';
-  import { profile } from '#lib/content/profile.ts';
+  import { contacts } from '#lib/content/profile.ts';
 
   const glance = [
     { icon: Laptop, text: 'Free development within an agreed scope for qualifying businesses.' },
@@ -171,8 +171,11 @@
           acknowledgement.
         </p>
         <p>
-          Contact <a class="campaign-link" href={`mailto:${profile.email}`}>{profile.email}</a> to
-          request access, correction or deletion, or ask a privacy question. You can also read the
+          Contact <a class="campaign-link" href={`mailto:${contacts.personal.email}`}
+            >{contacts.personal.email}</a
+          >
+          to request access, correction or deletion, or ask a privacy question. You can also read
+          the
           <a class="campaign-link" href="/privacy-policy/">site privacy policy</a>.
         </p>
       </div>

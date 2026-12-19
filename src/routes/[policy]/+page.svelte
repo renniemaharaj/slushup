@@ -2,10 +2,11 @@
   import { ArrowLeft, ArrowUpRight } from '@lucide/svelte';
   import SEO from '#lib/components/SEO.svelte';
   import { policies, type Policy } from '#lib/content/policies.ts';
-  import { profile } from '#lib/content/profile.ts';
+  import { contacts } from '#lib/content/profile.ts';
 
   let { data }: { data: { policy: Policy; updated: string } } = $props();
   const policy = $derived(data.policy);
+  const contactEmail = $derived(policy.contactEmail ?? contacts.personal.email);
   const updatedLabel = $derived(
     new Intl.DateTimeFormat('en-TT', {
       day: 'numeric',
@@ -47,9 +48,9 @@
       {/each}
       <div class="policy-contact">
         <h2>Questions?</h2>
-        <p>Contact Rennie Maharaj about this policy.</p>
-        <a class="text-link" href={`mailto:${profile.email}`}
-          >{profile.email}<ArrowUpRight size={16} aria-hidden="true" /></a
+        <p>Get in touch about this policy.</p>
+        <a class="text-link" href={`mailto:${contactEmail}`}
+          >{contactEmail}<ArrowUpRight size={16} aria-hidden="true" /></a
         >
       </div>
     </article>

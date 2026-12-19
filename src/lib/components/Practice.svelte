@@ -1,7 +1,7 @@
 <script lang="ts">
   import { ArrowUpRight, Plus, Minus } from '@lucide/svelte';
   import { capabilities, services } from '#lib/content/services.ts';
-  import { profile } from '#lib/content/profile.ts';
+  import { contacts } from '#lib/content/profile.ts';
   import Button from './Button.svelte';
 </script>
 
@@ -47,7 +47,8 @@
         I provide software consulting from Trinidad and Tobago, from designing new applications and
         enterprise integrations to improving existing systems and deployments.
       </p>
-      <Button href={`mailto:${profile.email}?subject=Let%E2%80%99s%20discuss%20a%20project`}
+      <Button
+        href={`mailto:${contacts.business.email}?subject=Let%E2%80%99s%20discuss%20a%20project`}
         >Discuss a project</Button
       >
       <p class="billing">
@@ -76,7 +77,7 @@
             {/if}
             <a
               class="text-link"
-              href={`mailto:${profile.email}?subject=${encodeURIComponent(service.title)}`}
+              href={`mailto:${contacts.business.email}?subject=${encodeURIComponent(service.title)}`}
               >Let’s talk about it <ArrowUpRight size={17} aria-hidden="true" /></a
             >
           </div>

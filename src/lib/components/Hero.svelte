@@ -2,7 +2,7 @@
   import Github from '#lib/components/GithubIcon.svelte';
   import { ArrowDown, ArrowUpRight, MapPin } from '@lucide/svelte';
   import Button from './Button.svelte';
-  import { profile } from '#lib/content/profile.ts';
+  import { contacts, profile } from '#lib/content/profile.ts';
 </script>
 
 <section id="hero" class="hero" aria-labelledby="hero-title">
@@ -56,7 +56,7 @@
         ><span class="circle"><ArrowDown size={18} aria-hidden="true" /></span> A closer look at the work</a
       >
       <div class="hero-links">
-        <a href={`mailto:${profile.email}`}
+        <a href={`mailto:${contacts.personal.email}`}
           >Contact me <ArrowUpRight size={16} aria-hidden="true" /></a
         >
         <a href={profile.github}><Github size={17} aria-hidden="true" /> GitHub</a>
