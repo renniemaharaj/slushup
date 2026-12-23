@@ -100,6 +100,7 @@
   .project-list {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(3rem, 6vw, 6rem);
     margin-top: 4rem;
   }
@@ -234,7 +235,7 @@
   @media (max-width: 800px) {
     .project,
     .project.reverse {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.7rem;
     }
 
